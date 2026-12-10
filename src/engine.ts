@@ -80,7 +80,8 @@ function addHistory(n: Night, ev: any) {
 // ---------------------------------------------------------------- ordering
 
 /** Process every event that can be processed now, in seq order. */
-const IN_FLIGHT_MS = 4000;
+// Longer than the slowest rule compile (6 s LLM budget), so a RULES_UPDATE that is still compiling is never given up.
+const IN_FLIGHT_MS = 6500;
 
 export function drain(n: Night, now: number, arr: Record<string, number> = {}) {
   for (;;) {

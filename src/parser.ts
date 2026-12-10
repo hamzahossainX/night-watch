@@ -19,11 +19,13 @@ const P_RE = /⟦P(\d+)⟧/g;
 
 function protect(text: string): { s: string; t: Toks } {
   const t: Toks = { q: [], p: [] };
-  let s = text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  // Quoted values are kept exactly (RL §1.7), so curly apostrophes are only straightened outside them.
+  let s = text.replace(/[“”]/g, '"');
   s = s.replace(/"([^"]*)"/g, (_, v) => {
     t.q.push(v);
     return ` ⟦Q${t.q.length - 1}⟧ `;
   });
+  s = s.replace(/[‘’]/g, "'");
   s = s.toLowerCase().replace(/⟦q(\d+)⟧/g, '⟦Q$1⟧');
   // Parentheses (innermost first).
   for (let i = 0; i < 5; i++) {

@@ -32,6 +32,10 @@ export async function handleDecide(raw: string): Promise<Reply> {
   const store = getStore();
   const sid = ev.session_id;
 
+  // Mark the event as in flight first, so a later seq never gives this one up while it compiles rules
+  // or queues for the lock.
+  if (ev.type !== 'SESSION_START') await store.arrive(sid, ev.seq, Date.now());
+
   // Compile English rules before taking the lock (the LLM fallback may take a few seconds).
   let rs: Ruleset | undefined;
   if (ev.type === 'SESSION_START' || ev.type === 'RULES_UPDATE') {
@@ -49,9 +53,6 @@ export async function handleDecide(raw: string): Promise<Reply> {
       return { save: night, out: reply(night.resp[ev.seq]), newResp: { [ev.seq]: night.resp[ev.seq] } };
     });
   }
-
-  // Mark the event as in flight so a waiting request never gives its seq up while it queues for the lock.
-  await store.arrive(sid, ev.seq, Date.now());
 
   let gap = 1500;
   const first = await store.locked<Reply | null>(sid, (n, arr): LockResult<Reply | null> => {
