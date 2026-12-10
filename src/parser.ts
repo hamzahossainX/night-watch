@@ -24,7 +24,7 @@ function protect(text: string): { s: string; t: Toks } {
     t.q.push(v);
     return ` ⟦Q${t.q.length - 1}⟧ `;
   });
-  s = s.toLowerCase();
+  s = s.toLowerCase().replace(/⟦q(\d+)⟧/g, '⟦Q$1⟧');
   // Parentheses (innermost first).
   for (let i = 0; i < 5; i++) {
     s = s.replace(/\(([^()]*)\)/g, (_, v) => {
@@ -47,14 +47,15 @@ function normalise(s: string): string {
     .replace(/\bhasn't\b/g, 'has not').replace(/\bhaven't\b/g, 'have not').replace(/\bwasn't\b/g, 'was not')
     .replace(/\bdidn't\b/g, 'did not').replace(/\bit's\b/g, 'it is').replace(/\bthere's\b/g, 'there is');
   // Comparator tails that contain "or" must not split lists.
-  s = s.replace(/\bor (more|less|fewer|greater|higher|lower|older|younger|longer|earlier|later)\b/g, 'or_$1');
+  s = s.replace(/\bor (more|less|fewer|greater|higher|lower|older|younger|longer|earlier|later)\b(?! than)/g, 'or_$1');
+  s = s.replace(/\b(missing) or (null)\b|\b(null) or (missing)\b/g, 'missing_or_null').replace(/\b(city|town) or (district)\b/g, '$1/$2');
   // Joined lists of event kinds are one noun phrase.
   const re = new RegExp(`(${KIND})(?:,? (?:or|and) |, )(${KIND})`, 'g');
   for (let i = 0; i < 4; i++) s = s.replace(re, '$1 / $2');
   // Fillers.
   s = s.replace(/\bon top of (both of )?(those|that|these|this)( two)?,?/g, ' ')
     .replace(/\bin addition,?/g, ' ').replace(/\bas well as\b/g, 'and')
-    .replace(/\b(\w+|\d+) (things|conditions) (all )?(come together|are (all )?true|hold|happen|apply|are met)\s*:?/g, 'all of these:')
+    .replace(/\b(?!of\b)(\w+|\d+) (things|conditions) (all )?(come together|are (all )?true|hold|happen|apply|are met)\s*:?/g, 'all of these:')
     .replace(/\b(all|each) of the following( conditions)?( (are|is) (true|met))?\s*:?/g, 'all of these:')
     .replace(/\b(any|at least one|any one) of the following( conditions)?( (is|are) (true|met))?\s*:?/g, 'any one of these:')
     .replace(/\s+/g, ' ');
@@ -186,7 +187,7 @@ function ageBand(x: string): string | null {
 function list(raw: string, t: Toks): any[] | null {
   let x = raw.trim().replace(/^(these|the following|the values?|this)\s*:?\s*/, '').replace(/[.;:]+$/, '');
   if (/\ban empty list\b/.test(x) || x === '') return [];
-  const parts = x.split(/\s*,\s*(?:and |or )?|\s+(?:and|or)\s+/).filter((p) => p.trim() !== '');
+  const parts = x.split(/\s*,\s*(?:and |or )?|\s+(?:and|or)\s+|\s*\/\s*/).filter((p) => p.trim() !== '');
   const out: any[] = [];
   for (const p of parts) {
     const s = scalar(p, t, 'string');
@@ -274,7 +275,7 @@ function linkFeature(x: string): { fact: string } | null {
   else cands = cands.filter((f) => f.w === undefined);
   if (a.types.size) {
     const exact = cands.filter((f) => sameSet(a.types, f.types));
-    cands = exact.length ? exact : cands.filter((f) => f.types.some((t) => a.types.has(t)));
+    cands = exact;
   }
   const f1 = cands.filter((f) => (f.filter ?? undefined) === a.filter);
   if (f1.length) cands = f1;
@@ -295,6 +296,7 @@ function linkFeature(x: string): { fact: string } | null {
 /** Link the subject of a leaf (any non-feature keyword). */
 function linkField(x: string): string | null {
   const has = (re: RegExp) => re.test(x);
+  if (has(/\b(score|rating|trust|reputation|risk level|level)\b/)) return null;
   if (has(/\bbeneficiar|\b(added|saved) (this|the|that) payee\b/) && has(/\bminutes?\b/)) return 'counterparty.mins_since_beneficiary_add';
   if (has(/\bconfirmed\b|\bfraudster\b|\bknown fraud/)) return 'counterparty.confirmed_fraud';
   if (has(/\bdays?\b/) && has(/\bfirst (paid|sent|payment)|\bpaid (this|the) payee\b|\bfirst_seen\b|\bknown (this|the) payee\b/)) return 'counterparty.first_seen_days';
@@ -306,6 +308,7 @@ function linkField(x: string): string | null {
   if (has(/\bage band\b|\bage group\b|\baged\b|\byears old\b|\bage is\b/)) return 'event.customer.age_band';
   if (has(/\baccount (was )?opened\b|\baccount age\b|\baccount is \S+ days old\b|\bdays since .*opened\b|\bage of the account\b|\baccount has existed\b|\bopened\b/)) return 'event.customer.account_age_days';
   if (has(/\blast active\b|\binactive\b|\bdormant\b|\bdays since .*(last|active)|\bsince (they were|the customer was) last\b|\blast (used|activity|seen)\b/)) return 'event.customer.last_active_days';
+  if (has(/\b(beneficiary|saved payee)'?s? (account|bank|name)\b/)) return x.includes('bank') ? 'event.beneficiary.bank' : x.includes('name') ? 'event.beneficiary.name' : 'event.beneficiary.account_id';
   if (has(/\bpayee'?s? bank\b|\bbank of the payee\b|\brecipient'?s? bank\b|\bcounterparty'?s? bank\b|\bpayee is at\b|\bpayee banks with\b/)) return 'event.counterparty.bank';
   if (has(/\bpayee'?s? name\b|\bname of the payee\b|\brecipient'?s? name\b|\bpayee is named\b|\bpayee'?s? called\b/)) return 'event.counterparty.name';
   if (has(/\bpayee'?s? account\b|\brecipient'?s? account\b|\bcounterparty account\b|\baccount (of the payee|being paid)\b|\bsent to (the )?account\b/)) return 'event.counterparty.account_id';
@@ -349,13 +352,13 @@ const UNIT = '(?:\\s*(?:taka|tk|bdt|minutes?|mins?|days?|hours?|times?|percent|%
 function opAndValue(x: string, t: Toks): { op: string; value: any; rest: string } | null {
   let m: RegExpExecArray | null;
   // contains_any
-  if ((m = /\b(contains?|containing|includes?|including|mentions?|has) any (of )?(these|the following|of the words|words|phrases|terms)?,?\s*(ignoring (upper and lower )?case|case-insensitively|regardless of case)?,?\s*:?\s*(.*)$/.exec(x))) {
+  if ((m = /\b(contains?|containing|includes?|including|mentions?|has) any (of )?(these|the following|of the words|words|phrases|terms)?,?\s*(ignoring (?:upper and lower )?case|case-insensitively|regardless of case)?,?\s*:?\s*(.*)$/.exec(x))) {
     const l = list(m[5].replace(/,?\s*(ignoring (upper and lower )?case|case-insensitively|regardless of case)/, ''), t);
     if (l) return { op: 'contains_any', value: l, rest: x.slice(0, m.index) };
   }
   if ((m = /\b(contains?|containing|mentions?) (an empty list|any of an empty list)\b/.exec(x))) return { op: 'contains_any', value: [], rest: x.slice(0, m.index) };
   // is_missing
-  if ((m = /\b(is|are|was) (missing or null|null or missing|missing|absent|not (given|provided|set|present)|empty or missing)\b|\bhas no value\b|\bis not there\b/.exec(x))) {
+  if ((m = /\b(is|are|was) (missing_or_null|missing or null|null or missing|missing|absent|not (given|provided|set|present)|empty or missing)\b|\bhas no value\b|\bis not there\b/.exec(x))) {
     return { op: 'is_missing', value: null, rest: x.slice(0, m.index) };
   }
   // not_in / in
@@ -380,8 +383,8 @@ function opAndValue(x: string, t: Toks): { op: string; value: any; rest: string 
     [new RegExp(`\\b(?:at most|no more than|not more than|a maximum of|maximum of)\\s+${NUM}`), 'lte'],
     [new RegExp(`${NUM}${UNIT}\\s+or_(?:more|greater|higher|older|longer|later)`), 'gte'],
     [new RegExp(`${NUM}${UNIT}\\s+or_(?:less|fewer|lower|younger|earlier)`), 'lte'],
-    [new RegExp(`\\b(?:more|greater|higher|larger|bigger|longer|later) than\\s+${NUM}`), 'gt'],
-    [new RegExp(`\\b(?:less|fewer|lower|smaller|shorter|earlier) than\\s+${NUM}`), 'lt'],
+    [new RegExp(`\\b(?<!\\b(?:no|not) )(?:more|greater|higher|larger|bigger|longer|later) than\\s+${NUM}`), 'gt'],
+    [new RegExp(`\\b(?<!\\b(?:no|not) )(?:less|fewer|lower|smaller|shorter|earlier) than\\s+${NUM}`), 'lt'],
   ];
   const hits: { idx: number; op: string; v: number; len: number }[] = [];
   for (const [re, op] of tries) {
@@ -398,7 +401,7 @@ function opAndValue(x: string, t: Toks): { op: string; value: any; rest: string 
     return { op: pick.op, value: typed && typed[1] === 'string' ? String(pick.v) : pick.v, rest: x.slice(0, pick.idx) + ' ' + x.slice(pick.idx + pick.len) };
   }
   // equality
-  if ((m = /\b(?:is|was|are|equals|is equal to|equal to|is exactly|exactly|is set to|=)\s+((?:the )?(?:number|string|integer|text) ⟦Q\d+⟧|(?:the )?(?:number|string|integer) -?\d+|⟦Q\d+⟧|-?\d+(?:\s*(?:taka|minutes?|days?|percent|%))?|true|false|null|[a-z_+-]+(?: [a-z_+-]+)?)\s*$/.exec(x))) {
+  if ((m = /\b(?:is|was|are|equals|is equal to|equal to|is exactly|exactly|is set to|=)\s+((?:the )?(?:number|string|integer|text) ⟦Q\d+⟧|(?:the )?(?:number|string|integer) -?\d+|⟦Q\d+⟧|\d+\s*-\s*\d+|\d+\s*\+|-?\d+(?:\s*(?:taka|minutes?|days?|percent|%))?|true|false|null|[a-z_+-]+(?: [a-z_+-]+)?)\s*$/.exec(x))) {
     const s = scalar(m[1], t, 'string');
     if (s.ok) return { op: 'eq', value: s.v, rest: x.slice(0, m.index) };
   }
@@ -412,6 +415,7 @@ function opAndValue(x: string, t: Toks): { op: string; value: any; rest: string 
 /** Natural phrasings with no explicit operator ("elderly customers", "sent by RTGS", "a new payee"). */
 function naturalLeaf(x: string, t: Toks): Leaf | null {
   const neg = /\b(not|never)\b/.test(x);
+  if (/\b(total|sum|number of|largest|biggest|highest)\b/.test(x)) return null;
   if (/\b(never (paid|sent)|not paid (them|this payee|before)|new payee|payee is new|first[- ]time payee|have not paid|has not paid|had not paid|haven't paid|first time (paying|sending)|no previous payment)/.test(x)) {
     return { cond: { fact: 'counterparty.is_new', op: 'eq', value: true }, known: true };
   }
@@ -455,9 +459,11 @@ function parseLeaf(raw: string, t: Toks): Leaf | null {
   if (ov) {
     let subj = ov.rest;
     // Booleans compared with numbers / strings keep the named type.
-    const feat = linkFeature(x);
+    const benef = /\bbeneficiar|\b(added|saved) (this|the|that) payee\b/.test(x) && /\bminutes?\b/.test(x);
+    const feat = benef ? null : linkFeature(x);
     let fact: string | null = feat ? feat.fact : null;
-    if (!fact || fact.startsWith('unknown:')) {
+    const windowSaid = /\b\d+ minutes? (before|preceding|prior to)\b/.test(x);
+    if (!fact || (fact.startsWith('unknown:') && !windowSaid)) {
       const f2 = linkField(subj) ?? linkField(x);
       if (f2) fact = f2;
     }
@@ -465,6 +471,7 @@ function parseLeaf(raw: string, t: Toks): Leaf | null {
     if (/\bwhether\b|\bis new\b/.test(subj) && /\bpayee\b/.test(subj) && /\bnew\b/.test(subj)) fact = 'counterparty.is_new';
     if (/\bwhether\b/.test(subj) && /\bhome|usual\b/.test(subj)) fact = 'txn.geo_is_home';
     if (/\bwhether\b/.test(subj) && /\bconfirmed|fraudster\b/.test(subj)) fact = 'counterparty.confirmed_fraud';
+    if (fact === 'txn.geo_is_home' && typeof ov.value === 'string' && !/\bwhether\b/.test(subj)) fact = 'event.customer.home_geo';
     if (fact === 'event.customer.age_band' && typeof ov.value === 'number' && ov.op === 'gte' && ov.value === 60) {
       return { cond: { fact, op: 'eq', value: '60+' }, known: true };
     }
@@ -527,7 +534,13 @@ function items(s: string, t: Toks): { parts: string[]; conn: 'and' | 'or' | null
         if (raw[i].sep === 'and' && looksLike(raw[i].text, t)) gotAnd = true;
         cur = join(cur, raw[i].sep, raw[i].text);
         i++;
-        if (gotAnd) break;
+        if (gotAnd) {
+          // "both X and either Y or Z": the either-group runs on through its "or" pieces.
+          if (/^either\b/.test(raw[i - 1].text.trim())) {
+            while (i < raw.length && raw[i].sep === 'or') { cur = join(cur, raw[i].sep, raw[i].text); i++; }
+          }
+          break;
+        }
       }
     } else if (/^either\b/.test(head)) {
       let gotOr = false;
@@ -539,6 +552,9 @@ function items(s: string, t: Toks): { parts: string[]; conn: 'and' | 'or' | null
         cur = join(cur, p.sep, p.text);
         i++;
       }
+    } else if (parts.length && /\b(one of|none of|any of)\b/.test(parts[parts.length - 1]) && !looksLike(cur, t) && list(cur, t) !== null) {
+      parts[parts.length - 1] = join(parts[parts.length - 1], sepBefore, cur);
+      continue;
     } else {
       // Glue fragments that are not conditions on their own (e.g. "the number of transfers").
       while (i < raw.length && !looksLike(cur, t)) { cur = join(cur, raw[i].sep, raw[i].text); i++; }
