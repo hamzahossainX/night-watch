@@ -1,6 +1,6 @@
 // Local dev server (same handler as the Vercel function).
 import http from 'http';
-import { handleDecide } from './handler';
+import { handleDecide } from '../src/handler';
 
 const port = Number(process.env.PORT || 8080);
 http.createServer(async (req, res) => {
@@ -8,8 +8,8 @@ http.createServer(async (req, res) => {
     res.writeHead(status, { 'content-type': 'application/json' });
     res.end(JSON.stringify(body));
   };
-  if (req.method === 'GET' && req.url?.startsWith('/health')) return send(200, { status: 'ok' });
-  if (req.method === 'POST' && req.url?.startsWith('/decide')) {
+  if (req.method === 'GET' && /^\/(api\/)?health/.test(req.url ?? '')) return send(200, { status: 'ok' });
+  if (req.method === 'POST' && /^\/(api\/)?decide/.test(req.url ?? '')) {
     const chunks: Buffer[] = [];
     for await (const c of req) chunks.push(c as Buffer);
     try {

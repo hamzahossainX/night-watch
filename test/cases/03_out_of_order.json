@@ -1,0 +1,410 @@
+{
+ "night": "T-03-out-of-order",
+ "path": "main",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    4,
+    3
+   ]
+  },
+  {
+   "kind": "ooo",
+   "order": [
+    9,
+    7,
+    8
+   ]
+  }
+ ],
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-401",
+       "customer_id": "C-401",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "O-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "R-A",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the account has already made 2 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 15 minutes before this one, hold it for the analysts as an account takeover, and keep checking the rest."
+       },
+       {
+        "id": "R-B",
+        "priority": 20,
+        "enabled": true,
+        "text": "Decline it as an account takeover, and keep checking the rest, if both the customer failed to log in at least 1 time in the 30 minutes before this event and the amount is more than 5000 Taka."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 2,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 4,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:21:00+06:00",
+    "received_at": "2026-12-10T22:21:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 2000,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 97000,
+    "facts": {
+     "f.out_count_15m": 1,
+     "f.failed_logins_30m": 1
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 3,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99000,
+    "facts": {
+     "f.out_count_15m": 0,
+     "f.failed_logins_30m": 1
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 6,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:26:00+06:00",
+    "received_at": "2026-12-10T22:26:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 1500,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-A"
+    ],
+    "actions": [],
+    "balance_after": 95500,
+    "facts": {
+     "f.out_count_15m": 2,
+     "f.failed_logins_30m": 1
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 5,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 3000,
+    "agent_id": "G-1",
+    "geo": "Dhaka"
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   },
+   "delay_ms": 4500,
+   "note": "late copy of dropped seq 5, >=4 s after it was given up"
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 9,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:42:00+06:00",
+    "received_at": "2026-12-10T22:42:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 95000,
+    "facts": {
+     "f.out_count_15m": 1,
+     "f.failed_logins_30m": 1
+    }
+   },
+   "block": 1
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 7,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "block": 1
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:41:00+06:00",
+    "received_at": "2026-12-10T22:41:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 6000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-31",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-15"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "R-B"
+    ],
+    "actions": [],
+    "balance_after": 95500,
+    "facts": {
+     "f.out_count_15m": 1,
+     "f.failed_logins_30m": 1
+    }
+   },
+   "block": 1
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 5,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:00+06:00",
+    "customer": {
+     "id": "C-401",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-401",
+    "amount": 3000,
+    "agent_id": "G-1",
+    "geo": "Dhaka"
+   },
+   "status": 409,
+   "body": {
+    "error": "STALE_SEQ"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T03",
+    "seq": 10,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

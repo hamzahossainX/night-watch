@@ -1,0 +1,634 @@
+{
+ "night": "T-06-operators",
+ "path": "main",
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T20:00:00+06:00",
+    "received_at": "2026-12-10T20:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T20:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-701",
+       "customer_id": "C-701",
+       "balance": 1000000
+      }
+     ],
+     "rules": {
+      "version": "P-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "O-1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If whether the payee is new equals the number 1, decline it as a social engineering scam, and keep checking the rest."
+       },
+       {
+        "id": "O-2",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the amount equals the string \"7000\", decline it as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "O-3",
+        "priority": 30,
+        "enabled": true,
+        "text": "If the amount is more than 7000 Taka, decline it as card testing, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T20:05:00+06:00",
+    "received_at": "2026-12-10T20:05:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 7000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 993000,
+    "facts": {
+     "counterparty.is_new": true
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 3,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T20:10:00+06:00",
+    "received_at": "2026-12-10T20:10:00+06:00",
+    "rules": {
+     "version": "P-2",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "P-1",
+       "priority": 1,
+       "enabled": true,
+       "text": "If the merchant's category is something other than \"GROCERY\", decline it as card testing, and keep checking the rest."
+      },
+      {
+       "id": "P-2",
+       "priority": 2,
+       "enabled": true,
+       "text": "If the merchant's country is none of these: \"BD\", decline it as card testing, and keep checking the rest."
+      },
+      {
+       "id": "P-3",
+       "priority": 3,
+       "enabled": true,
+       "text": "If whether the payment was made in the customer's usual city or district is not equal to true, decline it as an account takeover, and keep checking the rest."
+      },
+      {
+       "id": "P-4",
+       "priority": 4,
+       "enabled": true,
+       "text": "If it is not the case that the merchant's country is one of these: \"BD\", \"IN\", decline it as a dormant reactivation, and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 4,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T20:15:00+06:00",
+    "received_at": "2026-12-10T20:15:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "DORMANT_REACTIVATION"
+    ],
+    "matched_rules": [
+     "P-4"
+    ],
+    "actions": [],
+    "balance_after": 993000,
+    "facts": {
+     "txn.geo_is_home": null
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 5,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T20:16:00+06:00",
+    "received_at": "2026-12-10T20:16:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 2000,
+    "card_id": "K-7",
+    "merchant": {
+     "id": "M-1",
+     "category": "grocery",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "CARD_TESTING"
+    ],
+    "matched_rules": [
+     "P-1"
+    ],
+    "actions": [],
+    "balance_after": 993000,
+    "facts": {
+     "txn.geo_is_home": null
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 6,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T20:20:00+06:00",
+    "received_at": "2026-12-10T20:20:00+06:00",
+    "rules": {
+     "version": "P-3",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "M-1",
+       "priority": 10,
+       "enabled": true,
+       "text": "If the memo the customer wrote contains any of these, ignoring case: \"CAFÉ\", \"gift card\", decline it as a social engineering scam, and keep checking the rest."
+      },
+      {
+       "id": "M-2",
+       "priority": 20,
+       "enabled": true,
+       "text": "If the memo is missing or null, hold it for the analysts with no fraud reason, and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 7,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T20:21:00+06:00",
+    "received_at": "2026-12-10T20:21:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-10-01"
+    },
+    "memo": "Pay for Café bill"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "M-1"
+    ],
+    "actions": [],
+    "balance_after": 993000,
+    "facts": {}
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 8,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T20:22:00+06:00",
+    "received_at": "2026-12-10T20:22:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 100,
+    "agent_id": "G-9",
+    "geo": "Dhaka",
+    "memo": "Buy GIFT Card now"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "M-1"
+    ],
+    "actions": [],
+    "balance_after": 993000,
+    "facts": {}
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 9,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T20:23:00+06:00",
+    "received_at": "2026-12-10T20:23:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 100,
+    "agent_id": "G-9",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "M-2"
+    ],
+    "actions": [],
+    "balance_after": 992900,
+    "facts": {}
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T20:24:00+06:00",
+    "received_at": "2026-12-10T20:24:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-10-01"
+    },
+    "memo": null
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "M-2"
+    ],
+    "actions": [],
+    "balance_after": 992800,
+    "facts": {}
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 11,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T20:25:00+06:00",
+    "received_at": "2026-12-10T20:25:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-10-01"
+    },
+    "memo": ""
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 992700,
+    "facts": {}
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 12,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T20:26:00+06:00",
+    "received_at": "2026-12-10T20:26:00+06:00",
+    "rules": {
+     "version": "P-4",
+     "default": {
+      "decision": "APPROVE",
+      "reason": "NONE"
+     },
+     "rules": [
+      {
+       "id": "E-1",
+       "priority": 10,
+       "enabled": true,
+       "text": "If the transfer rail is one of an empty list of values, which is never true, decline it as mule activity, and keep checking the rest."
+      },
+      {
+       "id": "E-2",
+       "priority": 20,
+       "enabled": true,
+       "text": "If the memo contains any of these, ignoring case: \"\", hold it for the analysts as mule activity, and keep checking the rest."
+      },
+      {
+       "id": "E-3",
+       "priority": 30,
+       "enabled": true,
+       "text": "If any one of an empty list of conditions is met, which is never true, decline it as card testing, and keep checking the rest."
+      },
+      {
+       "id": "E-4",
+       "priority": 40,
+       "enabled": true,
+       "text": "If the transfer rail is none of an empty list of values, which is always true, hold it for the analysts as an account takeover, and keep checking the rest."
+      }
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 13,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T20:27:00+06:00",
+    "received_at": "2026-12-10T20:27:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 100,
+    "agent_id": "G-9",
+    "geo": "Dhaka",
+    "memo": ""
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "E-2"
+    ],
+    "actions": [],
+    "balance_after": 992600,
+    "facts": {}
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 14,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T20:28:00+06:00",
+    "received_at": "2026-12-10T20:28:00+06:00",
+    "customer": {
+     "id": "C-701",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-701",
+    "amount": 100,
+    "rail": "BEFTN",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-10-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "E-4"
+    ],
+    "actions": [],
+    "balance_after": 992500,
+    "facts": {}
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T06",
+    "seq": 15,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T20:40:00+06:00",
+    "received_at": "2026-12-10T20:40:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

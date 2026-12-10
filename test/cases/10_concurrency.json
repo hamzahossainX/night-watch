@@ -1,0 +1,501 @@
+{
+ "night": "T-10-concurrency",
+ "path": "main",
+ "waves": [
+  {
+   "kind": "ooo",
+   "order": [
+    7,
+    3,
+    11,
+    2,
+    9,
+    5,
+    10,
+    4,
+    8,
+    6
+   ]
+  }
+ ],
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:50:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 5,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-110",
+       "customer_id": "C-110",
+       "balance": 10000
+      }
+     ],
+     "rules": {
+      "version": "C-1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "RUSH-1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the account already made 5 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, decline it as mule activity, freeze the account, and don't check any further rules."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 7,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:01:40+06:00",
+    "received_at": "2026-12-10T23:01:40+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 100,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "ELECTRONICS",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 3,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:00:20+06:00",
+    "received_at": "2026-12-10T23:00:20+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 3000,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "ELECTRONICS",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 4000,
+    "facts": {
+     "f.out_count_10m": 1
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 11,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:03:00+06:00",
+    "received_at": "2026-12-10T23:03:00+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 1,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_FROZEN"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5100
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 2,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T23:00:00+06:00",
+    "received_at": "2026-12-10T23:00:00+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 3000,
+    "agent_id": "G-1",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 7000,
+    "facts": {
+     "f.out_count_10m": 0
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 9,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:02:20+06:00",
+    "received_at": "2026-12-10T23:02:20+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 200,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RUSH-1"
+    ],
+    "actions": [
+     {
+      "type": "FREEZE",
+      "account_id": "A-110"
+     }
+    ],
+    "balance_after": 5000,
+    "facts": {
+     "f.out_count_10m": 6
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 5,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 500,
+    "facts": {
+     "f.out_count_10m": 3
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 10,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-10T23:02:40+06:00",
+    "received_at": "2026-12-10T23:02:40+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 100,
+    "source_country": "MY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5100
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:00:40+06:00",
+    "received_at": "2026-12-10T23:00:40+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 3000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 1000,
+    "facts": {
+     "f.out_count_10m": 2
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 8,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T23:02:00+06:00",
+    "received_at": "2026-12-10T23:02:00+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 5000,
+    "source": "Acme Garments Ltd"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 5000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 6,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T23:01:20+06:00",
+    "received_at": "2026-12-10T23:01:20+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 500,
+    "agent_id": "G-2",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "f.out_count_10m": 4
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 5,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:01:00+06:00",
+    "received_at": "2026-12-10T23:01:00+06:00",
+    "customer": {
+     "id": "C-110",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1200,
+     "last_active_days": 2,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-110",
+    "amount": 500,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 500,
+    "facts": {
+     "f.out_count_10m": 3
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-T10",
+    "seq": 12,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:10:00+06:00",
+    "received_at": "2026-12-10T23:10:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

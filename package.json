@@ -4,7 +4,7 @@
   "private": true,
   "description": "Night Watch - real-time fraud rule engine API (BYTE CITY AI Hackathon, Mission 01)",
   "scripts": {
-    "dev": "tsx src/server.ts",
+    "dev": "tsx scripts/local-server.ts",
     "test": "tsx test/run.ts",
     "typecheck": "tsc --noEmit"
   },

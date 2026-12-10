@@ -11,5 +11,5 @@
     "resolveJsonModule": true,
     "outDir": "dist"
   },
-  "include": ["src", "api", "test"]
+  "include": ["src", "api", "test", "scripts"]
 }

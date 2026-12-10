@@ -186,6 +186,8 @@ function ageBand(x: string): string | null {
 
 function list(raw: string, t: Toks): any[] | null {
   let x = raw.trim().replace(/^(these|the following|the values?|this)\s*:?\s*/, '').replace(/[.;:]+$/, '');
+  // "one of these rails: RTGS, INTERNAL" → drop the label before the colon.
+  x = x.replace(/^(?:these |the following )?[a-z' -]{1,30}:\s*(?=\S)/, '');
   if (/\ban empty list\b/.test(x) || x === '') return [];
   const parts = x.split(/\s*,\s*(?:and |or )?|\s+(?:and|or)\s+|\s*\/\s*/).filter((p) => p.trim() !== '');
   const out: any[] = [];

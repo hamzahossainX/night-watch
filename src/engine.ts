@@ -82,7 +82,9 @@ function addHistory(n: Night, ev: any) {
 // ---------------------------------------------------------------- ordering
 
 /** Process every event that can be processed now, in seq order. */
-export function drain(n: Night, now: number) {
+const IN_FLIGHT_MS = 4000;
+
+export function drain(n: Night, now: number, arr: Record<string, number> = {}) {
   for (;;) {
     const p = n.pending[n.next];
     if (p) {
@@ -98,20 +100,16 @@ export function drain(n: Night, now: number) {
     const first = Math.min(...waiting);
     const since = Math.min(...waiting.map((s) => n.pending[s].at));
     if (now - since < n.gap) return;
+    // A missing seq whose request already arrived is still queueing for the lock: wait for it.
+    for (let s = n.next; s < first; s++) if (arr[s] !== undefined && now - arr[s] < IN_FLIGHT_MS) return;
     // Give up every missing seq below the first waiting event.
     for (let s = n.next; s < first; s++) n.skipped[s] = 1;
     n.next = first;
   }
 }
 
-/** Earliest moment the gap timer could fire, or null. */
-export function gapDeadline(n: Night): number | null {
-  const at = Object.values(n.pending).map((p) => p.at);
-  return at.length ? Math.min(...at) + n.gap : null;
-}
-
 /** Admit a validated event: returns a stored response if final now, else null (caller waits). */
-export function admit(n: Night, ev: any, h: string, now: number, rs?: Ruleset | null): Stored | null {
+export function admit(n: Night, ev: any, h: string, now: number, rs?: Ruleset | null, arr: Record<string, number> = {}): Stored | null {
   const seq = ev.seq;
   const done = n.resp[seq];
   if (done) return done.h === h ? done : ERR(409, 'PAYLOAD_MISMATCH');
@@ -122,7 +120,7 @@ export function admit(n: Night, ev: any, h: string, now: number, rs?: Ruleset | 
   } else {
     n.pending[seq] = { ev, h, at: now, rs };
   }
-  drain(n, now);
+  drain(n, now, arr);
   return n.resp[seq] ?? null;
 }
 

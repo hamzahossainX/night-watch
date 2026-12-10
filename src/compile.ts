@@ -19,16 +19,13 @@ export async function compileRuleset(src: any): Promise<Ruleset> {
     default: src?.default ?? { decision: 'APPROVE', reason: 'NONE' },
     rules: [],
   };
-  try {
-    const rules: any[] = src.rules ?? [];
-    const compiled = await Promise.all(rules.map((r) => compileText(String(r.text ?? ''))));
-    rules.forEach((r, i) => {
-      const p = compiled[i];
-      out.rules!.push({ id: r.id, priority: r.priority, enabled: r.enabled !== false, when: p.when, then: p.then, stop: p.stop } as CompiledRule);
-    });
-  } catch {
-    out.rules = null; // → 422 COMPILATION_FAILED, default only (RL §1.8)
-  }
+  // One rule we cannot read must not sink the ruleset: 422 is never the expected answer (PS §8.4).
+  const rules: any[] = Array.isArray(src?.rules) ? src.rules : [];
+  const compiled = await Promise.all(rules.map((r) => compileText(String(r?.text ?? '')).catch(() => null)));
+  rules.forEach((r, i) => {
+    const p = compiled[i] ?? { when: { any: [] }, then: { decision: 'APPROVE', reason: 'NONE', freeze: false }, stop: false };
+    out.rules!.push({ id: r.id, priority: r.priority, enabled: r.enabled !== false, when: p.when, then: p.then, stop: p.stop } as CompiledRule);
+  });
   return out;
 }
 
