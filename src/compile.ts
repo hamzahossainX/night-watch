@@ -135,7 +135,7 @@ async function callProvider(p: Provider, text: string, ms: number): Promise<any>
         // A small output cap keeps Groq's output-tokens-per-minute reservation low (the default
         // reservation alone exceeded the free 1k OTPM limit), and no reasoning keeps answers fast.
         max_tokens: 600,
-        reasoning_effort: 'none',
+        ...(p.base === GROQ_BASE ? { reasoning_effort: 'none' } : {}), // Gemini rejects this field
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM.replace('${SHEET}', keywordSheet()) },
