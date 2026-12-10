@@ -80,7 +80,7 @@ export async function handleDecide(raw: string): Promise<Reply> {
   for (;;) {
     await sleep(pause);
     pause = Math.min(Math.round(pause * 1.4), 150);
-    const done = await store.resp(sid, ev.seq);
+    const done = await store.resp(sid, ev.seq).catch(() => null); // transient Redis error: poll again
     if (done) return reply(done);
     const now = Date.now();
     if (now - arrived >= gap && now - lastDrain >= 200) {
@@ -91,7 +91,7 @@ export async function handleDecide(raw: string): Promise<Reply> {
         drain(m, Date.now(), arr);
         const d = m.resp[ev.seq];
         return { save: m, out: d ? reply(d) : null, newResp: newResponses(m, before) };
-      });
+      }).catch(() => null); // lock timeout or transient Redis error: keep waiting within the budget
       if (r) return r;
     }
     if (now - t0 > BUDGET_MS) return err(503, 'TIMEOUT');
