@@ -42,6 +42,8 @@ Each `POST /decide` call carries one event of a night and returns one decision.
 - Waiting requests poll a small per-seq response hash with a growing interval.
 - Functions run in `iad1`, next to the database, with a Redis round trip of about 5 ms.
 
+Diagrams of the system, the request flow and the bank pipeline are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 Every interpretation of the spec we had to choose is recorded with its reason in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Project layout

@@ -4,10 +4,10 @@ import path from 'path';
 // marked is ESM-only; load it with a real dynamic import (tsc would turn import() into require()).
 const esm = new Function('m', 'return import(m)') as (m: string) => Promise<any>;
 
-const ORDER = ['TEST_CASES', 'PLAN', 'CRITERIA', 'DECISIONS', 'REVIEW', 'LLM_BENCHMARK'];
+const ORDER = ['ARCHITECTURE', 'TEST_CASES', 'PLAN', 'CRITERIA', 'DECISIONS', 'REVIEW', 'LLM_BENCHMARK'];
 const TITLES: Record<string, string> = {
   TEST_CASES: 'Test cases & results', PLAN: 'Plan & team', CRITERIA: 'Scoring checklist',
-  DECISIONS: 'Decisions', REVIEW: 'Judge review', LLM_BENCHMARK: 'Groq vs Gemini',
+  ARCHITECTURE: 'Architecture', DECISIONS: 'Decisions', REVIEW: 'Judge review', LLM_BENCHMARK: 'Groq vs Gemini',
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
@@ -87,7 +87,16 @@ document.getElementById('h').textContent=(j.status==='ok'?'ok':'down')+' · '+ms
 document.getElementById('hd').className='dot '+(j.status==='ok'?'on':'off')})).catch(()=>{document.getElementById('h').textContent='down';document.getElementById('hd').className='dot off'});
 fetch('/diag').then(r=>r.json()).then(j=>{document.getElementById('st').textContent=j.store+' · '+(j.region||'');
 const a=j.redis_rtt_ms.slice(1);document.getElementById('rt').textContent=Math.round(a.reduce((x,y)=>x+y,0)/a.length)+' ms'}).catch(()=>{});
-}</script></body></html>`;
+}</script>
+<script type="module">
+const blocks = document.querySelectorAll('pre > code.language-mermaid');
+if (blocks.length) {
+  const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+  mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'strict' });
+  blocks.forEach((c) => { const d = document.createElement('div'); d.className = 'mermaid'; d.textContent = c.textContent; c.parentElement.replaceWith(d); });
+  await mermaid.run({ querySelector: '.mermaid' });
+}
+</script></body></html>`;
 }
 
 export default {
