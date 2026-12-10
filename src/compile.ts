@@ -157,14 +157,24 @@ async function callProvider(p: Provider, text: string, ms: number): Promise<any>
   }
 }
 
+let turn = 0;
+
+/** Keep Groq before Gemini, but rotate the starting key within each provider so that rules compiled
+ *  in parallel do not all hit the same key first. */
+function spread(ps: Provider[], n: number): Provider[] {
+  const rot = (xs: Provider[]) => (xs.length ? xs.map((_, i) => xs[(i + n) % xs.length]) : xs);
+  return [...rot(ps.filter((p) => p.base === GROQ_BASE)), ...rot(ps.filter((p) => p.base !== GROQ_BASE))];
+}
+
 export async function llmCompile(text: string): Promise<any> {
   const key = 'llm:' + createHash('sha256').update(text).digest('hex');
   const store = getStore();
   const cached = await store.get(key).catch(() => null);
   if (cached) return cached;
-  const ps = providers();
+  const ps = spread(providers(), turn++);
   const deadline = Date.now() + 6000;
-  // Providers in order; on a rate limit move to the next one, and after a full round wait briefly and go again.
+  // Providers in order; on a rate limit, error or bad answer move to the next one, and after a full round
+  // wait briefly and go again.
   for (let i = 0; Date.now() < deadline - 600 && i < ps.length * 3; i++) {
     const p = ps[i % ps.length];
     const o = await callProvider(p, text, Math.min(3500, deadline - Date.now())).catch(() => null);
