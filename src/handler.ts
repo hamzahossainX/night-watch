@@ -1,6 +1,6 @@
 // POST /decide: validate → admit in seq order → respond (Problem Statement §5–§8).
 import { ApiError, parseAndValidate, payloadKey, MONEY_IN, MONEY_OUT } from './validate';
-import { admit, drain, newNight, Night, Ruleset, Stored } from './engine';
+import { admit, drain, GAP_SLACK_MS, newNight, Night, Ruleset, Stored } from './engine';
 import { compileRuleset } from './compile';
 import { getStore, LockResult } from './store';
 
@@ -57,7 +57,7 @@ export async function handleDecide(raw: string): Promise<Reply> {
   let gap = 1500;
   const first = await store.locked<Reply | null>(sid, (n, arr): LockResult<Reply | null> => {
     if (!n) return { out: err(400, 'UNKNOWN_SESSION') };
-    gap = n.gap;
+    gap = n.gap + GAP_SLACK_MS;
     if (MONEY_IN.has(ev.type) || MONEY_OUT.has(ev.type)) {
       if (!n.accounts[ev.account_id]) return { out: err(400, 'UNKNOWN_ACCOUNT') };
       if (ev.type === 'TRANSFER' && ev.rail === 'INTERNAL' && !n.accounts[ev.counterparty.account_id]) {

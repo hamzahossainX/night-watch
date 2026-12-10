@@ -82,6 +82,10 @@ function addHistory(n: Night, ev: any) {
 /** Process every event that can be processed now, in seq order. */
 // Longer than the slowest rule compile (6 s LLM budget), so a RULES_UPDATE that is still compiling is never given up.
 const IN_FLIGHT_MS = 6500;
+// Extra wait before a missing seq is given up. A burst can land on cold instances whose requests reach us
+// later than the gap timeout; a late copy of a truly dropped event comes at least 4 s after its slot was
+// given up (PS §6.2), so 2 s of slack cannot let a late copy in.
+export const GAP_SLACK_MS = 2000;
 
 export function drain(n: Night, now: number, arr: Record<string, number> = {}) {
   for (;;) {
@@ -98,7 +102,7 @@ export function drain(n: Night, now: number, arr: Record<string, number> = {}) {
     if (waiting.length === 0) return;
     const first = Math.min(...waiting);
     const since = Math.min(...waiting.map((s) => n.pending[s].at));
-    if (now - since < n.gap) return;
+    if (now - since < n.gap + GAP_SLACK_MS) return;
     // A missing seq whose request already arrived is still queueing for the lock: wait for it.
     for (const [k, at] of Object.entries(arr)) {
       const s = Number(k);
