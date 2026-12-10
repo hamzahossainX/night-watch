@@ -21,11 +21,22 @@
     {
       "source": "/docs",
       "destination": "/api/docs"
+    },
+    {
+      "source": "/openapi.json",
+      "destination": "/api/openapi"
+    },
+    {
+      "source": "/swagger",
+      "destination": "/api/swagger"
     }
   ],
   "functions": {
     "api/docs.ts": {
       "includeFiles": "{docs/**,node_modules/marked/**}"
+    },
+    "api/openapi.ts": {
+      "includeFiles": "openapi.yaml"
     }
   }
 }
