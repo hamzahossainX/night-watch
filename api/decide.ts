@@ -1,13 +1,18 @@
 import { handleDecide } from '../src/handler';
 
-export async function POST(request: Request): Promise<Response> {
-  const raw = await request.text();
-  let r;
-  try {
-    r = await handleDecide(raw);
-  } catch (e) {
-    console.error(e);
-    r = { status: 500, body: { error: 'INTERNAL' } };
-  }
-  return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } });
-}
+const json = (status: number, body: any) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+export default {
+  async fetch(request: Request): Promise<Response> {
+    if (request.method !== 'POST') return json(405, { error: 'METHOD_NOT_ALLOWED' });
+    const raw = await request.text();
+    try {
+      const r = await handleDecide(raw);
+      return json(r.status, r.body);
+    } catch (e) {
+      console.error(e);
+      return json(500, { error: 'INTERNAL' });
+    }
+  },
+};
