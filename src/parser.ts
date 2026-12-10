@@ -322,6 +322,7 @@ function linkField(x: string): string | null {
   if (has(/\bmerchant\b/)) return 'event.merchant.id';
   if (has(/\bbill(er)?'?s? category\b|\bkind of bill\b|\btype of bill\b|\bbiller\b|\bbill category\b/)) return 'event.biller_category';
   if (has(/\bentry mode\b|\bonline\b|\bpoint of sale\b|\bin person\b|\bcard[- ]present\b/)) return 'event.entry_mode';
+  if (has(/\bsalary\b|\bpayroll\b|\bemployer\b/) && has(/\bfrom\b|\bpaid by\b|\bsource\b/)) return 'event.source';
   if (has(/\bsource country\b|\bcame from\b|\bsent from abroad\b|\bfrom (the )?country\b|\bremittance.*from\b/)) return 'event.source_country';
   if (has(/\bsalary (was )?paid by\b|\bsource of the salary\b|\bemployer\b|\bsalary source\b|\bwho paid the salary\b/)) return 'event.source';
   if (has(/\bverdict\b/)) return 'event.verdict';
@@ -404,7 +405,7 @@ function opAndValue(x: string, t: Toks): { op: string; value: any; rest: string 
     return { op: pick.op, value: typed && typed[1] === 'string' ? String(pick.v) : pick.v, rest: x.slice(0, pick.idx) + ' ' + x.slice(pick.idx + pick.len) };
   }
   // "was done by the method "X"", "was reset through "X""
-  if ((m = /\b(?:is|was)\s+(?:done\s+|made\s+|reset\s+|performed\s+)?(?:by|via|through|using|with)(?:\s+the)?(?:\s+method)?\s+(⟦Q\d+⟧)\s*$/.exec(x))) {
+  if ((m = /\b(?:is|was|were|came|comes|come)\s+(?:(?:done|made|reset|performed|paid|sent|received|wired|transferred)\s+)?(?:by|via|through|using|with|from)(?:\s+the)?(?:\s+method)?\s+(⟦Q\d+⟧)\s*$/.exec(x))) {
     const s = scalar(m[1], t, 'string');
     if (s.ok) return { op: 'eq', value: s.v, rest: x.slice(0, m.index) };
   }
@@ -424,10 +425,10 @@ function opAndValue(x: string, t: Toks): { op: string; value: any; rest: string 
 function naturalLeaf(x: string, t: Toks): Leaf | null {
   const neg = /\b(not|never)\b/.test(x);
   if (/\b(total|sum|number of|largest|biggest|highest)\b/.test(x)) return null;
-  if (/\b(never (paid|sent)|not paid (them|this payee|before)|new payee|payee is new|first[- ]time payee|have not paid|has not paid|had not paid|haven't paid|first time (paying|sending)|no previous payment)/.test(x)) {
+  if (/\b(never (been )?(paid|sent)|not (been )?paid (them|this payee|before)|new payee|payee is new|first[- ]time payee|have not paid|has not paid|had not paid|haven't paid|first time (paying|sending)|no previous payment)/.test(x)) {
     return { cond: { fact: 'counterparty.is_new', op: 'eq', value: true }, known: true };
   }
-  if (/\b(already|previously|have|has) (paid|sent money to)\b.*\bbefore\b|\bknown payee\b|\bpaid (this payee|them) before\b/.test(x)) {
+  if (/\b(already|previously|have|has) (been )?(paid|sent money to)\b.*\bbefore\b|\bknown payee\b|\bpaid (this payee|them) before\b/.test(x)) {
     return { cond: { fact: 'counterparty.is_new', op: 'eq', value: false }, known: true };
   }
   if (/\b(confirmed|known) (as )?(a )?fraudster\b|\bconfirmed (as )?fraud(ulent)?\b|\banalysts have confirmed\b/.test(x)) {

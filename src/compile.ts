@@ -132,6 +132,10 @@ async function callProvider(p: Provider, text: string, ms: number): Promise<any>
       body: JSON.stringify({
         model: p.model,
         temperature: 0,
+        // A small output cap keeps Groq's output-tokens-per-minute reservation low (the default
+        // reservation alone exceeded the free 1k OTPM limit), and no reasoning keeps answers fast.
+        max_tokens: 600,
+        reasoning_effort: 'none',
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: SYSTEM.replace('${SHEET}', keywordSheet()) },
