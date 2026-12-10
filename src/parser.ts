@@ -439,7 +439,7 @@ function naturalLeaf(x: string, t: Toks): Leaf | null {
     return { cond: { fact: 'counterparty.confirmed_fraud', op: 'eq', value: !/\bnot\b/.test(x) }, known: true };
   }
   if (/\b(home|usual|own) (city|district|town|area|place)\b/.test(x)) {
-    const away = /\b(away from|outside|not in|not from|somewhere other than|other than|elsewhere than)\b/.test(x);
+    const away = /\b(away from|outside|not in|not from|somewhere other than|other than|elsewhere than)\b|\bnot (made|done|sent|paid|happening|happen) (in|from)\b/.test(x);
     return { cond: { fact: 'txn.geo_is_home', op: 'eq', value: !away }, known: true };
   }
   // Enumerations said in plain words.
@@ -485,6 +485,10 @@ function parseLeaf(raw: string, t: Toks): Leaf | null {
     if (/\bwhether\b/.test(subj) && /\bhome|usual\b/.test(subj)) fact = 'txn.geo_is_home';
     if (/\bwhether\b/.test(subj) && /\bconfirmed|fraudster\b/.test(subj)) fact = 'counterparty.confirmed_fraud';
     if (fact === 'txn.geo_is_home' && typeof ov.value === 'string' && !/\bwhether\b/.test(subj)) fact = 'event.customer.home_geo';
+    // "the place of this payment is the customer's usual city or district is false": a boolean is never a place.
+    if (fact === 'event.customer.home_geo' && typeof ov.value === 'boolean') fact = 'txn.geo_is_home';
+    // The only percentage in the keyword table is the amount as a percentage of the monthly average.
+    if (/\bpercent(age)?\b|%/.test(x) && (fact === 'event.amount' || fact === 'event.customer.avg_monthly_out')) fact = 'txn.amount_pct_of_monthly_avg';
     if (fact === 'event.customer.age_band' && typeof ov.value === 'number' && ov.op === 'gte' && ov.value === 60) {
       return { cond: { fact, op: 'eq', value: '60+' }, known: true };
     }
