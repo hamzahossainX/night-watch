@@ -11,6 +11,7 @@ A real-time fraud rule engine HTTP API for the BYTE CITY AI Hackathon, Mission 0
 | API reference (Swagger UI) | https://night-watch-kappa.vercel.app/swagger, spec in [openapi.yaml](openapi.yaml) |
 | Team docs (live) | https://night-watch-kappa.vercel.app/docs |
 | Curl for every test case | [docs/API_EXAMPLES.md](docs/API_EXAMPLES.md) |
+| Deployed version | the commit tagged [`submission`](https://github.com/hamzahossainX/night-watch/releases/tag/submission) |
 
 ## How it works
 
