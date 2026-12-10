@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "tsx scripts/local-server.ts",
     "test": "tsx test/run.ts",
-    "test:all": "REPORT_JSON=test/reports/run.json LLM_DISABLED=1 tsx test/run.ts; a=$?; REPORT_JSON=test/reports/parser.json tsx test/parser_check.ts; b=$?; tsx scripts/gen-test-doc.ts && exit $((a | b))",
+    "test:all": "REPORT_JSON=test/reports/run.json LLM_DISABLED=1 tsx test/run.ts; a=$?; REPORT_JSON=test/reports/parser.json tsx test/parser_check.ts; b=$?; tsx scripts/gen-test-doc.ts && tsx scripts/gen-curl-doc.ts && exit $((a | b))",
     "docs:tests": "tsx scripts/gen-test-doc.ts",
+    "docs:curl": "tsx scripts/gen-curl-doc.ts",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && LLM_DISABLED=1 tsx test/run.ts && tsx test/parser_check.ts"
   },
