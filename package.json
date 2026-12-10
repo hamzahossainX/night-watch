@@ -1,0 +1,20 @@
+{
+  "name": "night-watch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Night Watch - real-time fraud rule engine API (BYTE CITY AI Hackathon, Mission 01)",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "test": "tsx test/run.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@upstash/redis": "^1.34.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

@@ -1,0 +1,23 @@
+# Decision log
+
+Every design decision and every reading of an ambiguous spec sentence goes here, with the reason.
+Spec references: PS = Problem Statement, RL = Rule Language. Status: **FINAL**, **OPEN** (needs judge review), **CHANGED**.
+
+| # | Decision | Why | Status |
+|---|----------|-----|--------|
+| D1 | Host on Vercel (free Hobby) with Upstash Redis (free) for state. | Team choice: free, already used. Serverless needs shared state, so all night state lives in Redis. | FINAL |
+| D2 | TypeScript on Node.js, plain Vercel Functions in `api/` (no Next.js). `/health` and `/decide` are rewrites to `api/*`. | Best-supported runtime on Vercel; frontend is not judged (PS §2). | FINAL |
+| D3 | One Redis key per night holds the whole night state as JSON; every request takes a per-session lock (`SET NX PX`), reads, processes, writes, unlocks. | Gives correct concurrency/ledger (PS §3 "Money is real") with simple engine code. Nights are small. | FINAL |
+| D4 | Duplicate detection compares the whole event **except `received_at`** (canonical JSON). Same → replay the stored response; different → 409 PAYLOAD_MISMATCH. | PS §6: duplicate = same seq, same payload. `received_at` is network metadata and may differ between copies. | OPEN |
+| D5 | Several matched rules: the most severe decision wins (DECLINE > HOLD > APPROVE). `reason_codes` = reasons of the matched rules in evaluation order, de-duplicated, `NONE` dropped unless it is the only one. | Spec never states the combination. PS §10.2 step 6 says "any matched DECLINE rule has freeze", which implies decisions are combined, not first-match. | OPEN |
+| D6 | Gap timeout: when events wait for a missing seq for `gap_timeout_ms` (measured from the earliest waiting arrival), every missing seq below the first waiting one is given up at once. | PS §3 "never wait forever"; 8 s request timeout leaves no room to wait per missing seq. | FINAL |
+| D7 | A seq that was given up, or any seq below the night's cursor that has no stored response → 409 STALE_SEQ. | PS §8.4. | FINAL |
+| D8 | `received_at` earlier than `ts` → 400 INVALID_FIELD. | PS §7.2 says it is never earlier; an "impossible value" (PS §8.4). | OPEN |
+| D9 | Never answer 422 unless no decision word is found at all. An unlinkable phrase becomes an unknown (missing) fact and the rest of the rule still runs. | RL §1.8: the expected answer is always ACK, so 422 always loses that check; RL §1.5: undefined facts are missing anyway. | FINAL |
+| D10 | Rules are compiled by a deterministic parser built from the RL §1.7 conventions and the keyword table. Optional LLM fallback via env vars, off by default. | Free, fast (8 s limit), deterministic, and immune to prompt injection in memos. | FINAL |
+| D11 | `facts` holds every built-in fact and feature read by any **enabled** rule of the live ruleset (even rules after a stop), null when missing. No `event.*`, no unknown names. Not sent (empty `{}`) when the event did not reach the rule engine. | PS §8.2. Night 0 seq 6 shows facts of both rules. | FINAL |
+| D12 | ANALYST_VERDICT has money/fraud effects only when `ref_seq < seq` and the referenced event was processed. | PS §10.4 ("still in the future", "never processed", "given up" → no effect). | FINAL |
+| D13 | HOLD capacity is counted per Dhaka clock hour of the held event's `ts`; only final HOLDs count; capacity never returns. | PS §10.3. | FINAL |
+| D14 | Non-money events never run rules and always get the plain ACK. | PS §8.2, §10.2. | FINAL |
+| D15 | Invalid (400) events change no state and do not take their seq's turn. Stateless checks run before the lock; UNKNOWN_SESSION / UNKNOWN_ACCOUNT under the lock. | PS §8.4. | FINAL |
+| D16 | Commits carry no co-author trailers. | Team rule. | FINAL |

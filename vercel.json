@@ -1,0 +1,7 @@
+{
+  "regions": ["sin1"],
+  "rewrites": [
+    { "source": "/health", "destination": "/api/health" },
+    { "source": "/decide", "destination": "/api/decide" }
+  ]
+}
