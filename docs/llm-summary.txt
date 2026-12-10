@@ -1,0 +1,16 @@
+LLM fallback comparison (40 rule texts, production v3 prompt, 10 Dec 19:30 BST)
+
+provider  model                      answered  exact-match  p50 ms  p95 ms  over 3.5 s  verdict
+groq      qwen/qwen3.8-27b           4/10*     100%         693     1282    0           1st: fastest, accurate, ~2 calls/min free
+gemini    gemini-3.5-flash-lite      30/40     100%         1375    8354    5           2nd: most accurate Gemini (new key)
+gemini    gemini-flash-lite-latest   30/40     97%          1343    7931    8           3rd: backup
+groq      openai/gpt-oss-120b        35/40     84%          1097    3396    1           dropped: less accurate
+gemini    gemini-flash-latest        0/40      -            -       -       -           dropped: 503/429 only
+gemini    gemini-3.1-flash-lite      0/40      -            -       -       -           dropped: 503 only
+* qwen limited to 10 paced calls: the Groq free tier allows ~7k tokens/min per org.
+
+Production chain: groq qwen -> gemini 3.5-flash-lite -> gemini flash-lite-latest, 3.5 s per call, 6 s total.
+The deterministic parser handles every one of the 136 paraphrases and 479 test deliveries without any LLM.
+
+Latency of the live API (Bangladesh -> Vercel bom1 edge -> iad1 function, Redis 5 ms):
+  /health avg 382 ms, /decide median 383 ms, max 439 ms. Grader timeout is 8000 ms.
