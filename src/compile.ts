@@ -65,8 +65,8 @@ function providers(): Provider[] {
   const out: Provider[] = [];
   const groqKeys = keys(process.env.GROQ_API_KEYS);
   const geminiKeys = keys(process.env.GEMINI_API_KEYS);
-  for (const model of list(process.env.GROQ_MODELS, 'qwen/qwen3.8-27b,openai/gpt-oss-120b')) for (const key of groqKeys) out.push({ base: GROQ_BASE, key, model });
-  for (const model of list(process.env.GEMINI_MODELS, 'gemini-flash-lite-latest')) for (const key of geminiKeys) out.push({ base: GEMINI_BASE, key, model });
+  for (const model of list(process.env.GROQ_MODELS, 'qwen/qwen3.8-27b')) for (const key of groqKeys) out.push({ base: GROQ_BASE, key, model });
+  for (const model of list(process.env.GEMINI_MODELS, 'gemini-3.5-flash-lite,gemini-flash-lite-latest')) for (const key of geminiKeys) out.push({ base: GEMINI_BASE, key, model });
   return out;
 }
 

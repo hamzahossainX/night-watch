@@ -8,6 +8,8 @@
 // Flags: --n 40 (sample size, evenly spaced over the 136 cases) | --pace 1500 (ms between calls)
 //        --prompt <file> (override SYSTEM; may contain ${SHEET}) | --extra k=v (extra body field, JSON value)
 //        --out <file> (write per-case JSON) | --verbose (print every failure diff)
+//        --key <i> (use only the i-th key of the env list, 0-based; e.g. --key 0 = first GEMINI_API_KEYS entry)
+//        --no-retry (do not retry a 429; every request counts) | stops early on a per-day quota 429
 import { readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { isKnownFact, FEATURES, EVENT_FIELDS, BUILTINS } from '../src/facts';
@@ -28,8 +30,12 @@ const BASES: Record<string, { base: string; env: string; model: string }> = {
 const P = BASES[provider];
 if (!P) throw new Error(`unknown provider ${provider}`);
 const model = arg('model', P.model)!;
-const keys = (process.env[P.env] ?? '').split(',').map((k) => k.trim()).filter(Boolean);
-if (!keys.length) throw new Error(`${P.env} not set`);
+const allKeys = (process.env[P.env] ?? '').split(',').map((k) => k.trim()).filter(Boolean);
+const keyIdx = arg('key');
+const keys = keyIdx != null ? allKeys.slice(Number(keyIdx), Number(keyIdx) + 1) : allKeys;
+if (!keys.length) throw new Error(`${P.env} not set (or --key out of range)`);
+const NO_RETRY = args.includes('--no-retry');
+let dailyQuota = false;
 const extra: Record<string, Any> = {};
 args.forEach((a, i) => {
   if (a !== '--extra') return;
@@ -149,7 +155,8 @@ async function call(text: string): Promise<{ ms: number; status: number; raw?: s
       });
       const body = await r.text();
       const ms = performance.now() - t0;
-      if (r.status === 429 && attempt === 0) {
+      if (r.status === 429 && /PerDay/i.test(body)) { n429++; dailyQuota = true; return { ms, status: 429, err: 'daily quota: ' + body.slice(0, 1500) }; }
+      if (r.status === 429 && attempt === 0 && !NO_RETRY) {
         n429++;
         const ra = Number(r.headers.get('retry-after'));
         const wait = Number.isFinite(ra) && ra > 0 ? Math.min(ra * 1000 + 250, 30000) : 8000;
@@ -157,6 +164,7 @@ async function call(text: string): Promise<{ ms: number; status: number; raw?: s
         await sleep(wait);
         continue;
       }
+      if (r.status === 429) n429++;
       if (!r.ok) return { ms, status: r.status, err: body.slice(0, 1500) };
       const j = JSON.parse(body);
       return { ms, status: r.status, raw: j?.choices?.[0]?.message?.content ?? '' };
@@ -175,7 +183,7 @@ async function main() {
   const all: Any[] = JSON.parse(readFileSync(join(__dirname, 'parser_cases.json'), 'utf8'));
   const idx = [...new Set(Array.from({ length: N }, (_, i) => Math.round((i * (all.length - 1)) / (N - 1))))];
   const rows: Any[] = [];
-  console.error(`${provider} ${model}: ${idx.length} cases, pace ${PACE} ms, ${keys.length} key(s), prompt ${promptFile ?? 'src/compile.ts SYSTEM'}`);
+  console.error(`${provider} ${model}: ${idx.length} cases, pace ${PACE} ms, ${keys.length} key(s)${keyIdx != null ? ' (key #' + keyIdx + ' only)' : ''}, prompt ${promptFile ?? 'src/compile.ts SYSTEM'}`);
   for (const i of idx) {
     const c = all[i];
     const t = Date.now();
@@ -188,6 +196,7 @@ async function main() {
     const diffs = r.err ? [`HTTP ${r.status}: ${r.err}`] : compare(c.expect, got);
     rows.push({ i, ms: Math.round(r.ms), status: r.status, ok: diffs.length === 0, diffs, got, err: r.err, text: c.text, expect: c.expect });
     console.error(`  #${i} ${diffs.length ? 'FAIL' : 'ok  '} ${Math.round(r.ms)} ms${r.err ? ' ' + r.status : ''}`);
+    if (dailyQuota) { console.error('  per-day quota hit, stopping early'); break; }
     const left = PACE - (Date.now() - t);
     if (left > 0) await sleep(left);
   }
@@ -197,11 +206,15 @@ async function main() {
   const okIn = rows.filter((r) => r.ok && r.ms <= PROD_TIMEOUT).length;
   const slow = done.filter((r) => r.ms > PROD_TIMEOUT).length;
   const errs = rows.filter((r) => r.err).length;
+  const e429 = rows.filter((r) => r.status === 429).length;
+  const e503 = rows.filter((r) => r.status === 503).length;
+  const answered = done.length;
+  const okAns = done.filter((r) => r.ok).length;
   const summary = {
     provider, model, prompt: promptFile ?? 'src', extra, cases: rows.length,
     accuracy: `${ok}/${rows.length}`, accuracy_within_3500ms: `${okIn}/${rows.length}`,
     p50: Math.round(pct(lat, 50)), p95: Math.round(pct(lat, 95)), max: Math.round(Math.max(...lat)),
-    over_3500ms: slow, errors: errs, http429_retried: n429,
+    answered: `${okAns}/${answered}`, over_3500ms: slow, errors: errs, err429: e429, err503: e503, http429_seen: n429, daily_quota: dailyQuota,
   };
   if (args.includes('--verbose')) {
     for (const r of rows.filter((x) => !x.ok)) {

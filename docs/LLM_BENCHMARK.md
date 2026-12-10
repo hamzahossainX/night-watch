@@ -99,3 +99,66 @@ leaf instead of `{"any":[]}`. A further line could cover the last one.
 The exact v3 text is in `test/llm_system_v3.txt`; `${SHEET}` is replaced by the keyword sheet exactly as
 in src/compile.ts. To adopt it, paste it into `SYSTEM` in src/compile.ts, keeping `${'${SHEET}'}` and
 escaping each backslash as `\\`.
+
+## New Gemini key (19:30)
+
+Same script and 40-case sample, production SYSTEM prompt (v3, read from `src/compile.ts`), only the
+**first** `GEMINI_API_KEYS` entry (`--key 0`, new flag), `--no-retry` (every request counts, a 429 is not
+retried), 5 s between calls per model (12 req/min), models run in parallel (quotas are per model).
+The bench stops a model early on a per-day quota 429. Groq: 10 calls only, 8 s apart, to avoid eating
+the shared production budget.
+
+```
+npx tsx --env-file=.env.local test/llm_bench.ts --provider gemini --model gemini-3.5-flash-lite --key 0 --no-retry --pace 5000 --verbose
+npx tsx --env-file=.env.local test/llm_bench.ts --provider groq --model qwen/qwen3.8-27b --no-retry --n 10 --pace 8000
+```
+
+### Probe (3 calls per model, real prompt, new key)
+
+| model | result |
+|---|---|
+| gemini-3.8-flash, gemini-3.7-flash, gemini-3.6-flash | 429 on the first call: `GenerateRequestsPerDayPerProjectPerModel-FreeTier`, limit 20/day, already used up on this key's project (reset in about 18.5 h, after the deadline) |
+| gemini-2.5-flash, gemini-2.5-flash-lite | 404 "no longer available to new users" |
+| gemini-3.1-flash-lite | 3/3 503 "high demand" |
+| gemini-3.5-flash-lite | 1 answered (2.1 s, correct), 2 x 503 |
+| gemini-flash-lite-latest | 2 answered (1.6 s, 2.0 s, correct), 1 x 503 |
+
+### 40-case results (v3 prompt)
+
+Answered = exact match over calls that returned a response; latency over answered calls.
+
+| provider | model | answered | exact-match acc. (all calls) | correct within 3.5 s | p50 | p95 | max | > 3.5 s | 429 / 503 |
+|---|---|---|---|---|---|---|---|---|---|
+| gemini | gemini-3.5-flash-lite | 30/40 | 30/30 answered (100%), 30/40 | 25/40 | 1375 ms | 8354 ms | 9088 ms | 5 | 8 / 2 |
+| gemini | gemini-flash-lite-latest | 30/40 | 29/30 answered (97%), 29/40 | 22/40 | 1343 ms | 7931 ms | 8523 ms | 8 | 9 / 1 |
+| gemini | gemini-3.1-flash-lite | 0/40 | - | 0/40 | - | - | - | - | 0 / 39 (+1 abort at 20 s) |
+| groq | qwen/qwen3.8-27b (10 calls) | 4/10 | 4/4 answered (100%), 4/10 | 4/10 | 693 ms | 1282 ms | 1282 ms | 0 | 6 / 0 |
+
+Notes:
+- All Gemini 429s were **per-minute** (`GenerateRequestsPerMinutePerProjectPerModel-FreeTier`), not daily:
+  at 12 req/min about 1 in 4 calls was refused, so the usable rate is about 10 req/min per model. No daily
+  quota was hit on the two lite models (each took about 43 requests from this key today).
+- The only wrong answer: flash-lite-latest #90 wrote `f.customer.segment` for `event.customer.segment`
+  (same `f.`-prefix-on-event-field error as before).
+- The Gemini tail is bimodal: an answer comes in under 3.5 s or after 4.6 s (most slow ones 6-9 s).
+  Correct answers within 3.5 / 5 / 6 s: 3.5-flash-lite 25 / 25 / 25, flash-lite-latest 22 / 23 / 25.
+  A longer per-call timeout buys almost nothing inside `llmCompile`'s 6 s overall deadline.
+- Groq qwen is still the fastest and was correct on all 4 answers, but 6 of 10 calls got 429 even at 8 s
+  pacing: the org limit is now 7,000 input tokens/min, a call is about 3,000 tokens, and other traffic was
+  already using about 4,300. So Groq can carry about 2 calls/min; each 429 comes back in about 190 ms,
+  so falling through to Gemini is cheap.
+
+### Recommendation (19:30)
+
+- Chain order: Groq `qwen/qwen3.8-27b` -> Gemini `gemini-3.5-flash-lite` -> Gemini `gemini-flash-lite-latest`,
+  with the new key first in `GEMINI_API_KEYS` (as now).
+  - `GROQ_MODELS=qwen/qwen3.8-27b` (drop `openai/gpt-oss-120b` from the chain: it was 66-84% on older
+    prompts and would answer before the more accurate Gemini lites when qwen is rate limited).
+  - `GEMINI_MODELS=gemini-3.5-flash-lite,gemini-flash-lite-latest`. 3.5-flash-lite is first because it
+    was 30/30 correct with fewer slow answers (5 vs 8). Listing both doubles the Gemini per-minute budget,
+    since the limit is per model.
+  - Do not use gemini-3.6/3.7/3.8-flash (daily quota gone), gemini-3.1-flash-lite (503 all run) or
+    gemini-2.5-* (404).
+- Per-call timeout: **keep 3.5 s**. Raising it to 5 s would have saved 1 of 60 Gemini answers in this run;
+  the slow answers take 6-9 s, which does not fit the 6 s overall deadline anyway. Cutting at 3.5 s and
+  moving to the next model (separate quota, new chance of a fast answer) is the better use of the budget.

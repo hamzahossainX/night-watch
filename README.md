@@ -81,7 +81,7 @@ BASE_URL=https://night-watch-kappa.vercel.app npx tsx test/run.ts
 |---|---|
 | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL`, `KV_REST_API_TOKEN`) | Redis store; without them an in-memory store is used |
 | `GROQ_API_KEYS`, `GEMINI_API_KEYS` | comma-separated keys for the LLM fallback |
-| `GROQ_MODELS`, `GEMINI_MODELS` | model order override (default `qwen/qwen3.8-27b,openai/gpt-oss-120b` and `gemini-flash-lite-latest`) |
+| `GROQ_MODELS`, `GEMINI_MODELS` | model order override (default `qwen/qwen3.8-27b` and `gemini-3.5-flash-lite,gemini-flash-lite-latest`) |
 | `LLM_DISABLED=1` | parser only |
 
 Keys are never committed. They live in Vercel project settings and a local `.env.local`, which is ignored by git and by Vercel.
@@ -96,7 +96,7 @@ Keys are never committed. They live in Vercel project settings and a local `.env
 ## AI tools used
 
 - **Claude Code** wrote the code together with the team. Subagents with separate roles worked alongside it: spec specialist and test author, parser tester, judge and reviewer, adversarial tester, LLM benchmarker, docs and API-reference engineers, and a readiness auditor. Their outputs are in `docs/` and `test/`.
-- **Groq** (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b`) and **Google Gemini** (`gemini-flash-lite-latest`) are called at runtime only as a fallback, to compile rule wording the parser does not recognise.
+- **Groq** (`qwen/qwen3.8-27b`) and **Google Gemini** (`gemini-3.5-flash-lite`, `gemini-flash-lite-latest`) are called at runtime only as a fallback, to compile rule wording the parser does not recognise.
 
 Event memo text is data. It is never sent to an LLM and never changes a decision.
 
