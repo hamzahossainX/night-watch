@@ -3,7 +3,7 @@
   "buildCommand": "",
   "installCommand": "npm install",
   "regions": [
-    "sin1"
+    "iad1"
   ],
   "rewrites": [
     {
