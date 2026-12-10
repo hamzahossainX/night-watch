@@ -27,7 +27,6 @@ export interface Night {
   next: number;
   resp: Record<string, Stored>;
   pending: Record<string, { ev: any; h: string; at: number; rs?: Ruleset | null }>;
-  skipped: Record<string, 1>;
   avail: Record<string, number>;
   frozen: Record<string, 1>;
   holds: Record<string, { acct: string; amount: number; open: boolean; to?: string }>;
@@ -51,7 +50,6 @@ export function newNight(ev: any, h: string, rs: Ruleset | null): Night {
     next: ev.seq + 1,
     resp: {},
     pending: {},
-    skipped: {},
     avail: {},
     frozen: {},
     holds: {},
@@ -101,9 +99,11 @@ export function drain(n: Night, now: number, arr: Record<string, number> = {}) {
     const since = Math.min(...waiting.map((s) => n.pending[s].at));
     if (now - since < n.gap) return;
     // A missing seq whose request already arrived is still queueing for the lock: wait for it.
-    for (let s = n.next; s < first; s++) if (arr[s] !== undefined && now - arr[s] < IN_FLIGHT_MS) return;
-    // Give up every missing seq below the first waiting event.
-    for (let s = n.next; s < first; s++) n.skipped[s] = 1;
+    for (const [k, at] of Object.entries(arr)) {
+      const s = Number(k);
+      if (s >= n.next && s < first && !n.resp[s] && now - at < IN_FLIGHT_MS) return;
+    }
+    // Give up every missing seq below the first waiting event (any seq < next without a response is stale).
     n.next = first;
   }
 }
@@ -113,7 +113,7 @@ export function admit(n: Night, ev: any, h: string, now: number, rs?: Ruleset | 
   const seq = ev.seq;
   const done = n.resp[seq];
   if (done) return done.h === h ? done : ERR(409, 'PAYLOAD_MISMATCH');
-  if (n.skipped[seq] || seq < n.next) return ERR(409, 'STALE_SEQ');
+  if (seq < n.next) return ERR(409, 'STALE_SEQ');
   const p = n.pending[seq];
   if (p) {
     if (p.h !== h) return ERR(409, 'PAYLOAD_MISMATCH');

@@ -1,0 +1,401 @@
+{
+ "night": "T-28-config-extremes",
+ "description": "Config and number extremes: a night with zero accounts (every money event is UNKNOWN_ACCOUNT and does not take its seq), hold_capacity_per_hour 0 and gap_timeout_ms 0, balances and amounts above 2^32, txn.amount_pct_of_monthly_avg above 2^32, an INTERNAL transfer of the whole balance credited to an empty account.",
+ "path": "main",
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28a",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 0,
+     "gap_timeout_ms": 0,
+     "accounts": [],
+     "rules": {
+      "version": "V1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "zero accounts, capacity 0, gap 0"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28a",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 10,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28a",
+    "seq": 2,
+    "type": "SALARY_CREDIT",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-1",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-1",
+    "amount": 10,
+    "source": "ACME"
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28a",
+    "seq": 2,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "the invalid copies did not take seq 2"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28b",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 0,
+     "gap_timeout_ms": 0,
+     "accounts": [
+      {
+       "account_id": "A-81",
+       "customer_id": "C-81",
+       "balance": 5000000000
+      },
+      {
+       "account_id": "A-82",
+       "customer_id": "C-82",
+       "balance": 0
+      }
+     ],
+     "rules": {
+      "version": "V1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "BIG",
+        "priority": 1,
+        "enabled": true,
+        "text": "If the amount is 4294967296 Taka or more, hold it for the analysts as mule activity, and keep checking the rest."
+       },
+       {
+        "id": "PCT",
+        "priority": 2,
+        "enabled": true,
+        "text": "If the amount as a percentage of the customer's average monthly outgoing amount is 500000000000 or more, approve it with no fraud reason, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28b",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-81",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 1,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-81",
+    "amount": 4294967296,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "BIG"
+    ],
+    "actions": [],
+    "balance_after": 705032704,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 429496729600
+    }
+   },
+   "note": "amount 2^32; capacity 0 turns every HOLD into APPROVE"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28b",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "customer": {
+     "id": "C-81",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 1,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-81",
+    "amount": 5000000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 700032704,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 500000000
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28b",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "customer": {
+     "id": "C-81",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 1,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-81",
+    "amount": 700032704,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-82",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 70003270400
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28b",
+    "seq": 5,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "customer": {
+     "id": "C-82",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 7,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-82",
+    "amount": 700032704,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 10000467200
+    }
+   },
+   "note": "pct = 70003270400 / 7 exactly"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28b",
+    "seq": 6,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "customer": {
+     "id": "C-82",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 7,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-82",
+    "amount": 1,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-C28b",
+    "seq": 7,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "received_at": "2026-12-10T22:06:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,1862 @@
+{
+ "night": "T-21-validation-edges",
+ "description": "Validation corner cases: non-object bodies, absent/null/wrong-typed envelope and nested fields, ts in other formats, seq 0/negative/float/string, amount 0/negative/float/string/boolean, counterparty null/string/first_seen absent, unknown fields accepted, memo null accepted, unknown sessions/accounts, a future ref_seq, and invalid SESSION_STARTs that must not create a session. Each invalid copy of seq 2/4/5/6/7 must not take the seq's turn.",
+ "path": "main",
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-11",
+       "customer_id": "C-11",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-12",
+       "customer_id": "C-12",
+       "balance": 1000
+      }
+     ],
+     "rules": {
+      "version": "V1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": "[]",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   },
+   "note": "body is a JSON array",
+   "raw": true
+  },
+  {
+   "wave": "seq",
+   "event": "42",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   },
+   "note": "body is a number",
+   "raw": true
+  },
+  {
+   "wave": "seq",
+   "event": "null",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   },
+   "note": "body is null",
+   "raw": true
+  },
+  {
+   "wave": "seq",
+   "event": "",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   },
+   "note": "empty body",
+   "raw": true
+  },
+  {
+   "wave": "seq",
+   "event": "\"TRANSFER\"",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   },
+   "note": "body is a JSON string",
+   "raw": true
+  },
+  {
+   "wave": "seq",
+   "event": "{\"session_id\":\"S-V21\",",
+   "status": 400,
+   "body": {
+    "error": "MALFORMED_JSON"
+   },
+   "note": "truncated JSON",
+   "raw": true
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "type absent"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": null,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "type null"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "transfer",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_TYPE"
+   },
+   "note": "type lower case"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": 7,
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "type is a number"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 0,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "seq 0"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": -2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "seq negative"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2.5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "seq float"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": "2",
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "seq string"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "seq absent"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": 21,
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "session_id number"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "received_at absent"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 0,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "amount 0"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": -500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "amount negative"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000.5,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "amount float"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": "1000",
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "amount string"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": true,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "amount boolean"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": null,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "amount null"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T16:01:00Z",
+    "received_at": "2026-12-10T16:01:00Z",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "ts in UTC Z form"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01+06:00",
+    "received_at": "2026-12-10T22:01+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "ts without seconds"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:01:00+05:00",
+    "received_at": "2026-12-10T21:01:00+05:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "ts with another offset"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-02-30T22:01:00+06:00",
+    "received_at": "2026-02-30T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "impossible date"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": 1765382460,
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "ts is a number"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": null
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "counterparty null"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka"
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "counterparty absent"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": "X-1"
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "counterparty is a string"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee"
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "first_seen key absent"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "10-12-2026"
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "first_seen malformed date"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": null,
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "counterparty.bank null"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "SWIFT",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "unknown rail"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "npsb",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "rail lower case"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": 12
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "memo is a number"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "customer absent"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": "5",
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "customer.account_age_days string"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": -1,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "customer.avg_monthly_out negative"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "60-plus",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "unknown age band"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-NOPE-21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_SESSION"
+   },
+   "note": "unknown session"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-999",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   },
+   "note": "unknown account"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-999",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   },
+   "note": "INTERNAL to unknown A- account"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka",
+     "vip": true
+    },
+    "account_id": "A-11",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null,
+     "iban": "BD00"
+    },
+    "memo": null,
+    "x_trace": {
+     "a": [
+      1,
+      2
+     ]
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99000,
+    "facts": {}
+   },
+   "note": "valid after many invalid copies of seq 2; unknown fields ignored, memo null"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 3,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:02:00+06:00",
+    "received_at": "2026-12-10T22:02:00+06:00",
+    "customer": {
+     "id": "C-11",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-11",
+    "amount": 500,
+    "rail": "INTERNAL",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "A-12",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-01-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 98500,
+    "facts": {}
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 4,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "customer": {
+     "id": "C-12",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "success": "true"
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "success is a string"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 4,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:03:00+06:00",
+    "received_at": "2026-12-10T22:03:00+06:00",
+    "customer": {
+     "id": "C-12",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 5,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ref_seq": 2,
+    "verdict": "fraud"
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "verdict lower case"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 5,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "verdict": "LEGIT"
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "ref_seq absent"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 5,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ref_seq": "2",
+    "verdict": "LEGIT"
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "ref_seq string"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 5,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:04:00+06:00",
+    "received_at": "2026-12-10T22:04:00+06:00",
+    "ref_seq": 99,
+    "verdict": "LEGIT"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "ref_seq in the future: valid, no effect"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 6,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "customer": {
+     "id": "C-12",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-12",
+    "amount": 100,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "CHIP"
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "unknown entry_mode"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 6,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "customer": {
+     "id": "C-12",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-12",
+    "amount": 100,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "merchant.country absent"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 6,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "customer": {
+     "id": "C-12",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-12",
+    "amount": 1500,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {}
+   },
+   "note": "A-12 had 1000 + 500 internal credit = 1500, spends all"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 7,
+    "type": "RULES_UPDATE",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "rules": null
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "rules null"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21",
+    "seq": 7,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:07:00+06:00",
+    "received_at": "2026-12-10T22:07:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21b",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": -5
+      }
+     ],
+     "rules": {
+      "version": "V1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "negative opening balance"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21c",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-1",
+       "customer_id": "C-1",
+       "balance": 5
+      }
+     ],
+     "rules": {
+      "version": "V1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": []
+     }
+    }
+   },
+   "status": 400,
+   "body": {
+    "error": "MISSING_FIELD"
+   },
+   "note": "config.hold_capacity_per_hour absent"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-V21b",
+    "seq": 2,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:01:00+06:00",
+    "received_at": "2026-12-10T22:01:00+06:00"
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_SESSION"
+   },
+   "note": "invalid START created no session"
+  }
+ ]
+}

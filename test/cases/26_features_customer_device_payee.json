@@ -1,0 +1,808 @@
+{
+ "night": "T-26-features-customer-device-payee",
+ "description": "Features never exercised before, keyed on customer, device or payee: f.cust_amt_60m (logins have no amount), f.dev_big_60m (cash-outs carry no device), f.dev_fail_30m, f.dev_people_60m, f.devices_60m, f.failed_25m, f.failed_logins_20m, f.mins_since_fail, f.mins_since_login, f.new_device (latest change wins), f.last_memo (latest transfer's memo, null/empty/absent), f.out_new_sum_90m, f.senders_to_cp_60m (current counts). Expected values from an independent reference written from RL §2.",
+ "path": "main",
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-61",
+       "customer_id": "C-61",
+       "balance": 500000
+      },
+      {
+       "account_id": "A-62",
+       "customer_id": "C-62",
+       "balance": 500000
+      },
+      {
+       "account_id": "A-63",
+       "customer_id": "C-63",
+       "balance": 500000
+      }
+     ],
+     "rules": {
+      "version": "V1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "G1",
+        "priority": 1,
+        "enabled": true,
+        "text": "If the total amount of the transfers and logins of the same customer in the 60 minutes before this event is 20000 Taka or more, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G2",
+        "priority": 2,
+        "enabled": true,
+        "text": "If the same device made 1 or more transfers or MFS cash-outs of at least 10000 Taka in the 60 minutes before this one, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G3",
+        "priority": 3,
+        "enabled": true,
+        "text": "If there were 2 or more failed logins on the same device in the 30 minutes before this event, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G4",
+        "priority": 4,
+        "enabled": true,
+        "text": "If 2 or more different customers logged in or made transfers on the same device in the 60 minutes before this event, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G5",
+        "priority": 5,
+        "enabled": true,
+        "text": "If the customer logged in from 2 or more different devices in the 60 minutes before this event, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G6",
+        "priority": 6,
+        "enabled": true,
+        "text": "If the customer failed to log in 2 or more times in the 25 minutes before this event, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G7",
+        "priority": 7,
+        "enabled": true,
+        "text": "If the customer failed to log in 1 or more times in the 20 minutes before this event, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G8",
+        "priority": 8,
+        "enabled": true,
+        "text": "If the customer's latest failed login was 10 minutes ago or less, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G9",
+        "priority": 9,
+        "enabled": true,
+        "text": "If the customer's latest successful login was 5 minutes ago or less, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G10",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the new device of the customer's latest device change is \"D-7\", approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G11",
+        "priority": 11,
+        "enabled": true,
+        "text": "If the memo of the latest earlier transfer from the same account contains any of these, ignoring case: \"gift\", approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G12",
+        "priority": 12,
+        "enabled": true,
+        "text": "If the total amount the account sent by transfer to payees the customer had never paid before in the 90 minutes before this one is 30000 Taka or more, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "G13",
+        "priority": 13,
+        "enabled": true,
+        "text": "If 3 or more different accounts sent transfers to the same payee account in the 60 minutes before this one, counting this one, approve it with no fraud reason, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 2,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 3,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-2",
+    "geo": "Dhaka",
+    "success": false
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 4,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "customer": {
+     "id": "C-62",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 5,
+    "type": "DEVICE_CHANGE",
+    "ts": "2026-12-10T22:12:00+06:00",
+    "received_at": "2026-12-10T22:12:00+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "old_device_id": "D-1",
+    "new_device_id": "D-7"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-61",
+    "amount": 12000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": "Gift for you"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "G4",
+     "G5",
+     "G6",
+     "G7",
+     "G8",
+     "G10"
+    ],
+    "actions": [],
+    "balance_after": 488000,
+    "facts": {
+     "f.cust_amt_60m": 0,
+     "f.dev_big_60m": 0,
+     "f.dev_fail_30m": 1,
+     "f.dev_people_60m": 2,
+     "f.devices_60m": 2,
+     "f.failed_25m": 2,
+     "f.failed_logins_20m": 2,
+     "f.mins_since_fail": 10,
+     "f.mins_since_login": null,
+     "f.new_device": "D-7",
+     "f.last_memo": null,
+     "f.out_new_sum_90m": 0,
+     "f.senders_to_cp_60m": 1
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 7,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-61",
+    "amount": 15000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka",
+    "memo": null
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "G5",
+     "G6",
+     "G7",
+     "G10",
+     "G11"
+    ],
+    "actions": [],
+    "balance_after": 473000,
+    "facts": {
+     "f.cust_amt_60m": 12000,
+     "f.dev_big_60m": null,
+     "f.dev_fail_30m": null,
+     "f.dev_people_60m": null,
+     "f.devices_60m": 2,
+     "f.failed_25m": 2,
+     "f.failed_logins_20m": 2,
+     "f.mins_since_fail": 15,
+     "f.mins_since_login": null,
+     "f.new_device": "D-7",
+     "f.last_memo": "Gift for you",
+     "f.out_new_sum_90m": 12000,
+     "f.senders_to_cp_60m": null
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:25:00+06:00",
+    "received_at": "2026-12-10T22:25:00+06:00",
+    "customer": {
+     "id": "C-62",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-62",
+    "amount": 3000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-11-01"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "G2",
+     "G4"
+    ],
+    "actions": [],
+    "balance_after": 497000,
+    "facts": {
+     "f.cust_amt_60m": 0,
+     "f.dev_big_60m": 1,
+     "f.dev_fail_30m": 1,
+     "f.dev_people_60m": 2,
+     "f.devices_60m": 1,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.mins_since_fail": null,
+     "f.mins_since_login": 15,
+     "f.new_device": null,
+     "f.last_memo": null,
+     "f.out_new_sum_90m": 0,
+     "f.senders_to_cp_60m": 2
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 9,
+    "type": "LOGIN",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "device_id": "D-3",
+    "geo": "Dhaka",
+    "success": true
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:34:59+06:00",
+    "received_at": "2026-12-10T22:34:59+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-61",
+    "amount": 20000,
+    "rail": "NPSB",
+    "device_id": "D-3",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": null
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "G5",
+     "G9",
+     "G10",
+     "G11"
+    ],
+    "actions": [],
+    "balance_after": 453000,
+    "facts": {
+     "f.cust_amt_60m": 12000,
+     "f.dev_big_60m": 0,
+     "f.dev_fail_30m": 0,
+     "f.dev_people_60m": 1,
+     "f.devices_60m": 3,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.mins_since_fail": 29,
+     "f.mins_since_login": 4,
+     "f.new_device": "D-7",
+     "f.last_memo": "Gift for you",
+     "f.out_new_sum_90m": 12000,
+     "f.senders_to_cp_60m": 2
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 11,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:41:00+06:00",
+    "received_at": "2026-12-10T22:41:00+06:00",
+    "customer": {
+     "id": "C-63",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-63",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    },
+    "memo": ""
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "G2",
+     "G4",
+     "G13"
+    ],
+    "actions": [],
+    "balance_after": 499000,
+    "facts": {
+     "f.cust_amt_60m": 0,
+     "f.dev_big_60m": 1,
+     "f.dev_fail_30m": 0,
+     "f.dev_people_60m": 2,
+     "f.devices_60m": 0,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.mins_since_fail": null,
+     "f.mins_since_login": null,
+     "f.new_device": null,
+     "f.last_memo": null,
+     "f.out_new_sum_90m": 0,
+     "f.senders_to_cp_60m": 3
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 12,
+    "type": "DEVICE_CHANGE",
+    "ts": "2026-12-10T22:50:00+06:00",
+    "received_at": "2026-12-10T22:50:00+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "old_device_id": "D-7",
+    "new_device_id": "D-8"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 13,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:20:00+06:00",
+    "received_at": "2026-12-10T23:20:00+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-61",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-200",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-01"
+    },
+    "memo": "rent"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "G1",
+     "G4",
+     "G12"
+    ],
+    "actions": [],
+    "balance_after": 452500,
+    "facts": {
+     "f.cust_amt_60m": 20000,
+     "f.dev_big_60m": 0,
+     "f.dev_fail_30m": 0,
+     "f.dev_people_60m": 2,
+     "f.devices_60m": 1,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.mins_since_fail": 75,
+     "f.mins_since_login": 50,
+     "f.new_device": "D-8",
+     "f.last_memo": null,
+     "f.out_new_sum_90m": 32000,
+     "f.senders_to_cp_60m": 1
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 14,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:44:59+06:00",
+    "received_at": "2026-12-10T23:44:59+06:00",
+    "customer": {
+     "id": "C-61",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-61",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "G12"
+    ],
+    "actions": [],
+    "balance_after": 452400,
+    "facts": {
+     "f.cust_amt_60m": 500,
+     "f.dev_big_60m": 0,
+     "f.dev_fail_30m": 0,
+     "f.dev_people_60m": 1,
+     "f.devices_60m": 0,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.mins_since_fail": 99,
+     "f.mins_since_login": 74,
+     "f.new_device": "D-8",
+     "f.last_memo": "rent",
+     "f.out_new_sum_90m": 32000,
+     "f.senders_to_cp_60m": 1
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 15,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:45:00+06:00",
+    "received_at": "2026-12-10T23:45:00+06:00",
+    "customer": {
+     "id": "C-63",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-63",
+    "amount": 100,
+    "rail": "NPSB",
+    "device_id": "D-9",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-100",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 498900,
+    "facts": {
+     "f.cust_amt_60m": 0,
+     "f.dev_big_60m": 0,
+     "f.dev_fail_30m": 0,
+     "f.dev_people_60m": 0,
+     "f.devices_60m": 0,
+     "f.failed_25m": 0,
+     "f.failed_logins_20m": 0,
+     "f.mins_since_fail": null,
+     "f.mins_since_login": null,
+     "f.new_device": null,
+     "f.last_memo": "",
+     "f.out_new_sum_90m": 1000,
+     "f.senders_to_cp_60m": 2
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F26",
+    "seq": 16,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:45:00+06:00",
+    "received_at": "2026-12-10T23:45:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

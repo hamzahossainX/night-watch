@@ -1,0 +1,724 @@
+{
+ "night": "T-25-features-account-card",
+ "description": "Features never exercised before, keyed on account or card: f.bills_20m, f.card_30m, f.card_count_10m, f.card_txn_15m, f.cashouts_10m, f.mins_since_out (incl. an INSUFFICIENT_FUNDS event still in history), f.out_cnt_60m, f.out_sum_15m/60m/90m. Window edges at exactly 10/15/20/30/60/90 minutes. Expected values from an independent reference written from RL §2.",
+ "path": "main",
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T22:00:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-51",
+       "customer_id": "C-51",
+       "balance": 200000
+      }
+     ],
+     "rules": {
+      "version": "V1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "F1",
+        "priority": 1,
+        "enabled": true,
+        "text": "If this account made 2 or more bill payments in the 20 minutes before this one, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "F2",
+        "priority": 2,
+        "enabled": true,
+        "text": "If the same card was used for 3 or more card payments in the 30 minutes before this one, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "F3",
+        "priority": 3,
+        "enabled": true,
+        "text": "If the number of earlier card payments with the same card in the 10 minutes before this one is at least 2, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "F4",
+        "priority": 4,
+        "enabled": true,
+        "text": "If the same card made at least 1 card payment in the 15 minutes before this one, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "F5",
+        "priority": 5,
+        "enabled": true,
+        "text": "If the account made 1 or more MFS cash-outs in the 10 minutes before this one, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "F6",
+        "priority": 6,
+        "enabled": true,
+        "text": "If the latest outgoing payment (a transfer, MFS cash-out, card payment or bill payment) from the same account was 3 minutes ago or less, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "F7",
+        "priority": 7,
+        "enabled": true,
+        "text": "If the account made 3 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 60 minutes before this one, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "F8",
+        "priority": 8,
+        "enabled": true,
+        "text": "If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 15 minutes before this one is 5000 Taka or more, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "F9",
+        "priority": 9,
+        "enabled": true,
+        "text": "If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 60 minutes before this one is 10000 Taka or more, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "F10",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from the same account in the 90 minutes before this one is 5000 Taka or more, approve it with no fraud reason, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 2,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 100,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 199900,
+    "facts": {
+     "f.bills_20m": 0,
+     "f.card_30m": 0,
+     "f.card_count_10m": 0,
+     "f.card_txn_15m": 0,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": null,
+     "f.out_cnt_60m": 0,
+     "f.out_sum_15m": 0,
+     "f.out_sum_60m": 0,
+     "f.out_sum_90m": 0
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 3,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 200,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "F4"
+    ],
+    "actions": [],
+    "balance_after": 199700,
+    "facts": {
+     "f.bills_20m": 0,
+     "f.card_30m": 1,
+     "f.card_count_10m": 1,
+     "f.card_txn_15m": 1,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": 5,
+     "f.out_cnt_60m": 1,
+     "f.out_sum_15m": 100,
+     "f.out_sum_60m": 100,
+     "f.out_sum_90m": 100
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 4,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 300,
+    "card_id": "K-2",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 199400,
+    "facts": {
+     "f.bills_20m": 0,
+     "f.card_30m": 0,
+     "f.card_count_10m": 0,
+     "f.card_txn_15m": 0,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": 5,
+     "f.out_cnt_60m": 2,
+     "f.out_sum_15m": 300,
+     "f.out_sum_60m": 300,
+     "f.out_sum_90m": 300
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 5,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T22:15:00+06:00",
+    "received_at": "2026-12-10T22:15:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 400,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "F4",
+     "F7"
+    ],
+    "actions": [],
+    "balance_after": 199000,
+    "facts": {
+     "f.bills_20m": 0,
+     "f.card_30m": 2,
+     "f.card_count_10m": 1,
+     "f.card_txn_15m": 2,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": 5,
+     "f.out_cnt_60m": 3,
+     "f.out_sum_15m": 600,
+     "f.out_sum_60m": 600,
+     "f.out_sum_90m": 600
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 6,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:20:00+06:00",
+    "received_at": "2026-12-10T22:20:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 1000,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "F7"
+    ],
+    "actions": [],
+    "balance_after": 198000,
+    "facts": {
+     "f.bills_20m": 0,
+     "f.card_30m": null,
+     "f.card_count_10m": null,
+     "f.card_txn_15m": null,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": 5,
+     "f.out_cnt_60m": 4,
+     "f.out_sum_15m": 900,
+     "f.out_sum_60m": 1000,
+     "f.out_sum_90m": 1000
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 7,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 2000,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "F7"
+    ],
+    "actions": [],
+    "balance_after": 196000,
+    "facts": {
+     "f.bills_20m": 1,
+     "f.card_30m": null,
+     "f.card_count_10m": null,
+     "f.card_txn_15m": null,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": 10,
+     "f.out_cnt_60m": 5,
+     "f.out_sum_15m": 1400,
+     "f.out_sum_60m": 2000,
+     "f.out_sum_90m": 2000
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 8,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:31:00+06:00",
+    "received_at": "2026-12-10T22:31:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 3000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "F1",
+     "F6",
+     "F7"
+    ],
+    "actions": [],
+    "balance_after": 193000,
+    "facts": {
+     "f.bills_20m": 2,
+     "f.card_30m": null,
+     "f.card_count_10m": null,
+     "f.card_txn_15m": null,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": 1,
+     "f.out_cnt_60m": 6,
+     "f.out_sum_15m": 3000,
+     "f.out_sum_60m": 4000,
+     "f.out_sum_90m": 4000
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 9,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T22:40:00+06:00",
+    "received_at": "2026-12-10T22:40:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 4000,
+    "agent_id": "AG-1",
+    "geo": "Dhaka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "F1",
+     "F5",
+     "F7",
+     "F8",
+     "F10"
+    ],
+    "actions": [],
+    "balance_after": 189000,
+    "facts": {
+     "f.bills_20m": 2,
+     "f.card_30m": null,
+     "f.card_count_10m": null,
+     "f.card_txn_15m": null,
+     "f.cashouts_10m": 1,
+     "f.mins_since_out": 9,
+     "f.out_cnt_60m": 7,
+     "f.out_sum_15m": 5000,
+     "f.out_sum_60m": 7000,
+     "f.out_sum_90m": 7000
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:30:00+06:00",
+    "received_at": "2026-12-10T23:30:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "F7",
+     "F10"
+    ],
+    "actions": [],
+    "balance_after": 184000,
+    "facts": {
+     "f.bills_20m": 0,
+     "f.card_30m": null,
+     "f.card_count_10m": null,
+     "f.card_txn_15m": null,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": 50,
+     "f.out_cnt_60m": 3,
+     "f.out_sum_15m": 0,
+     "f.out_sum_60m": 9000,
+     "f.out_sum_90m": 11000
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 11,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:30:59+06:00",
+    "received_at": "2026-12-10T23:30:59+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 10,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "F6",
+     "F7",
+     "F8",
+     "F9",
+     "F10"
+    ],
+    "actions": [],
+    "balance_after": 183990,
+    "facts": {
+     "f.bills_20m": 0,
+     "f.card_30m": 0,
+     "f.card_count_10m": 0,
+     "f.card_txn_15m": 0,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": 0,
+     "f.out_cnt_60m": 3,
+     "f.out_sum_15m": 5000,
+     "f.out_sum_60m": 12000,
+     "f.out_sum_90m": 15900
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 12,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T23:34:00+06:00",
+    "received_at": "2026-12-10T23:34:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 999999,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 183990
+   },
+   "note": "declined for funds but still in history"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 13,
+    "type": "CARD_TXN",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "received_at": "2026-12-10T23:40:00+06:00",
+    "customer": {
+     "id": "C-51",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 30000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-51",
+    "amount": 10,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "F4",
+     "F7",
+     "F8",
+     "F9",
+     "F10"
+    ],
+    "actions": [],
+    "balance_after": 183980,
+    "facts": {
+     "f.bills_20m": 1,
+     "f.card_30m": 1,
+     "f.card_count_10m": 1,
+     "f.card_txn_15m": 1,
+     "f.cashouts_10m": 0,
+     "f.mins_since_out": 6,
+     "f.out_cnt_60m": 4,
+     "f.out_sum_15m": 1005009,
+     "f.out_sum_60m": 1009009,
+     "f.out_sum_90m": 1015709
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-F25",
+    "seq": 14,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T23:40:00+06:00",
+    "received_at": "2026-12-10T23:40:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

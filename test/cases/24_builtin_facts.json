@@ -1,0 +1,578 @@
+{
+ "night": "T-24-builtin-facts",
+ "description": "Every built-in fact at its edges: txn.hour at 23:59:59, 00:30, 00:45 and 01:00; counterparty.first_seen_days across Dhaka midnight (UTC date differs) and a year back; floor(432100/20000)=21; txn.amount_pct_of_monthly_avg with avg 0 (divide by 1) and floor; txn.geo_is_home case-sensitive and missing on card/bill payments; counterparty.* missing on non-transfers; mins_since_beneficiary_add from the customer's latest add, ignoring another customer's add of the same payee; account.balance equal to amount.",
+ "path": "main",
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T23:50:00+06:00",
+    "received_at": "2026-12-10T23:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T23:50:00+06:00",
+     "night_end": "2026-12-11T04:00:00+06:00",
+     "hold_capacity_per_hour": 10,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-41",
+       "customer_id": "C-41",
+       "balance": 100000
+      },
+      {
+       "account_id": "A-42",
+       "customer_id": "C-42",
+       "balance": 50000
+      }
+     ],
+     "rules": {
+      "version": "V1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "H0",
+        "priority": 1,
+        "enabled": true,
+        "text": "If the hour on a Dhaka clock when it happened is 0, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "H23",
+        "priority": 2,
+        "enabled": true,
+        "text": "If the hour a clock in Dhaka showed when the event happened is 23 or more, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "FS",
+        "priority": 3,
+        "enabled": true,
+        "text": "If the customer first paid this payee 1 day ago or less, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "PCT",
+        "priority": 4,
+        "enabled": true,
+        "text": "If the amount as a percentage of the customer's average monthly outgoing amount is 300 or more, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "GEO",
+        "priority": 5,
+        "enabled": true,
+        "text": "If the event was made in the customer's home city, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "BEN",
+        "priority": 6,
+        "enabled": true,
+        "text": "If the payee was added as a beneficiary by this customer 15 minutes ago or less, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "BAL",
+        "priority": 7,
+        "enabled": true,
+        "text": "If what the customer could still spend from the account just before this event is 5000 Taka or more, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "NEW",
+        "priority": 8,
+        "enabled": true,
+        "text": "If it is a transfer to a payee this customer has never paid before, approve it with no fraud reason, and keep checking the rest."
+       },
+       {
+        "id": "CF",
+        "priority": 9,
+        "enabled": true,
+        "text": "If the analysts have confirmed this payee as a fraudster, approve it with no fraud reason, and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 2,
+    "type": "BENEFICIARY_ADD",
+    "ts": "2026-12-10T23:52:00+06:00",
+    "received_at": "2026-12-10T23:52:00+06:00",
+    "customer": {
+     "id": "C-41",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka"
+    },
+    "beneficiary": {
+     "account_id": "X-1",
+     "bank": "B",
+     "name": "N"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 3,
+    "type": "BENEFICIARY_ADD",
+    "ts": "2026-12-10T23:53:00+06:00",
+    "received_at": "2026-12-10T23:53:00+06:00",
+    "customer": {
+     "id": "C-42",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Sylhet"
+    },
+    "beneficiary": {
+     "account_id": "X-2",
+     "bank": "B",
+     "name": "N"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 4,
+    "type": "BENEFICIARY_ADD",
+    "ts": "2026-12-10T23:55:30+06:00",
+    "received_at": "2026-12-10T23:55:30+06:00",
+    "customer": {
+     "id": "C-41",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka"
+    },
+    "beneficiary": {
+     "account_id": "X-1",
+     "bank": "B",
+     "name": "N"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T23:59:59+06:00",
+    "received_at": "2026-12-10T23:59:59+06:00",
+    "customer": {
+     "id": "C-41",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-41",
+    "amount": 3000,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-10"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "H23",
+     "FS",
+     "PCT",
+     "GEO",
+     "BEN",
+     "BAL"
+    ],
+    "actions": [],
+    "balance_after": 97000,
+    "facts": {
+     "account.balance": 100000,
+     "txn.hour": 23,
+     "txn.geo_is_home": true,
+     "txn.amount_pct_of_monthly_avg": 300000,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 0,
+     "counterparty.confirmed_fraud": false,
+     "counterparty.mins_since_beneficiary_add": 4
+    }
+   },
+   "note": "23:59:59; avg 0 -> pct = amount*100; latest of two beneficiary adds (4m29s -> 4)"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T00:30:00+06:00",
+    "received_at": "2026-12-11T00:30:00+06:00",
+    "customer": {
+     "id": "C-41",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-41",
+    "amount": 500,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "dhaka",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2026-12-10"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "H0",
+     "FS",
+     "PCT",
+     "BAL"
+    ],
+    "actions": [],
+    "balance_after": 96500,
+    "facts": {
+     "account.balance": 97000,
+     "txn.hour": 0,
+     "txn.geo_is_home": false,
+     "txn.amount_pct_of_monthly_avg": 50000,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 1,
+     "counterparty.confirmed_fraud": false,
+     "counterparty.mins_since_beneficiary_add": null
+    }
+   },
+   "note": "00:30 Dhaka on the 11th = 18:30 UTC on the 10th: first_seen_days 1 on a Dhaka calendar; geo case differs; X-2 was added by another customer"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 7,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-11T00:31:00+06:00",
+    "received_at": "2026-12-11T00:31:00+06:00",
+    "customer": {
+     "id": "C-42",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Sylhet"
+    },
+    "account_id": "A-42",
+    "amount": 1000,
+    "agent_id": "AG-1",
+    "geo": "Sylhet"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "H0",
+     "GEO",
+     "BAL"
+    ],
+    "actions": [],
+    "balance_after": 49000,
+    "facts": {
+     "account.balance": 50000,
+     "txn.hour": 0,
+     "txn.geo_is_home": true,
+     "txn.amount_pct_of_monthly_avg": 5,
+     "counterparty.is_new": null,
+     "counterparty.first_seen_days": null,
+     "counterparty.confirmed_fraud": null,
+     "counterparty.mins_since_beneficiary_add": null
+    }
+   },
+   "note": "counterparty facts missing on a cash-out; geo_is_home present"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 8,
+    "type": "CARD_TXN",
+    "ts": "2026-12-11T00:45:00+06:00",
+    "received_at": "2026-12-11T00:45:00+06:00",
+    "customer": {
+     "id": "C-42",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Sylhet"
+    },
+    "account_id": "A-42",
+    "amount": 200,
+    "card_id": "K-1",
+    "merchant": {
+     "id": "M-1",
+     "category": "GROCERY",
+     "country": "BD"
+    },
+    "entry_mode": "ONLINE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "H0",
+     "BAL"
+    ],
+    "actions": [],
+    "balance_after": 48800,
+    "facts": {
+     "account.balance": 49000,
+     "txn.hour": 0,
+     "txn.geo_is_home": null,
+     "txn.amount_pct_of_monthly_avg": 1,
+     "counterparty.is_new": null,
+     "counterparty.first_seen_days": null,
+     "counterparty.confirmed_fraud": null,
+     "counterparty.mins_since_beneficiary_add": null
+    }
+   },
+   "note": "card payment has no geo: geo_is_home missing"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 9,
+    "type": "BILL_PAY",
+    "ts": "2026-12-11T01:00:00+06:00",
+    "received_at": "2026-12-11T01:00:00+06:00",
+    "customer": {
+     "id": "C-41",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-41",
+    "amount": 96500,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "PCT",
+     "BAL"
+    ],
+    "actions": [],
+    "balance_after": 0,
+    "facts": {
+     "account.balance": 96500,
+     "txn.hour": 1,
+     "txn.geo_is_home": null,
+     "txn.amount_pct_of_monthly_avg": 9650000,
+     "counterparty.is_new": null,
+     "counterparty.first_seen_days": null,
+     "counterparty.confirmed_fraud": null,
+     "counterparty.mins_since_beneficiary_add": null
+    }
+   },
+   "note": "amount equal to the whole balance"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 10,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T01:01:00+06:00",
+    "received_at": "2026-12-11T01:01:00+06:00",
+    "customer": {
+     "id": "C-41",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 0,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-41",
+    "amount": 1,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-3",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": null
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 0
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 11,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T01:02:00+06:00",
+    "received_at": "2026-12-11T01:02:00+06:00",
+    "customer": {
+     "id": "C-42",
+     "segment": "SALARIED",
+     "age_band": "26-35",
+     "account_age_days": 1000,
+     "last_active_days": 1,
+     "avg_monthly_out": 20000,
+     "home_geo": "Sylhet"
+    },
+    "account_id": "A-42",
+    "amount": 4321,
+    "rail": "NPSB",
+    "device_id": "D-1",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-9",
+     "bank": "City Bank",
+     "name": "Payee",
+     "first_seen": "2025-12-11"
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [
+     "BAL"
+    ],
+    "actions": [],
+    "balance_after": 44479,
+    "facts": {
+     "account.balance": 48800,
+     "txn.hour": 1,
+     "txn.geo_is_home": false,
+     "txn.amount_pct_of_monthly_avg": 21,
+     "counterparty.is_new": false,
+     "counterparty.first_seen_days": 365,
+     "counterparty.confirmed_fraud": false,
+     "counterparty.mins_since_beneficiary_add": null
+    }
+   },
+   "note": "first_seen a year ago on the Dhaka calendar"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-B24",
+    "seq": 12,
+    "type": "SESSION_END",
+    "ts": "2026-12-11T01:03:00+06:00",
+    "received_at": "2026-12-11T01:03:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

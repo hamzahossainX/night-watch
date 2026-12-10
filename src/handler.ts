@@ -72,11 +72,14 @@ export async function handleDecide(raw: string): Promise<Reply> {
     return first;
   }
 
-  // Wait for earlier seqs (or the gap timeout). Poll the response hash; periodically try to drain.
+  // Wait for earlier seqs (or the gap timeout). Poll the response hash with a growing interval
+  // (fast first answers, few Redis commands on long waits); periodically try to drain.
   const arrived = Date.now();
   let lastDrain = 0;
+  let pause = 25;
   for (;;) {
-    await sleep(40);
+    await sleep(pause);
+    pause = Math.min(Math.round(pause * 1.4), 150);
     const done = await store.resp(sid, ev.seq);
     if (done) return reply(done);
     const now = Date.now();
