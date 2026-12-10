@@ -1,12 +1,15 @@
-// Runs test/parser_cases.json through parseRuleText and deep-compares the result.
+// Runs test/parser_cases*.json through parseRuleText and deep-compares the result.
 // Exact op and value types; order of all/any children matters.
 // Expected fact "unknown:" accepts any fact starting with "unknown:"; is_missing ignores value.
-import { readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { parseRuleText } from '../src/parser';
 
 type Any = any;
-const cases: Any[] = JSON.parse(readFileSync(join(__dirname, 'parser_cases.json'), 'utf8'));
+const cases: Any[] = readdirSync(__dirname)
+  .filter((f) => /^parser_cases(_\d+)?\.json$/.test(f))
+  .sort()
+  .flatMap((f) => JSON.parse(readFileSync(join(__dirname, f), 'utf8')));
 
 function sameVal(a: Any, b: Any): boolean {
   if (Array.isArray(a) || Array.isArray(b)) {

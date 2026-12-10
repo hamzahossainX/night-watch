@@ -249,6 +249,8 @@ function featureAttrs(x: string) {
   else if (/\b(total|sum|summed|altogether|in total|combined|added up|add up)\b/.test(x)) agg = 'sum';
   else if (/\bmemo\b|\bnote\b|\bmethod\b|\bhow (the|their) password was reset\b|\bnew device\b|\bdevice (they|the customer|it) (moved|switched|changed) to\b/.test(x) && /\b(latest|last|most recent|previous)\b/.test(x)) agg = 'last';
   else if (!window && /\bminutes?\b/.test(x) && /\b(ago|since|passed|elapsed|have gone by|went by)\b/.test(x)) agg = 'since';
+  // "the customer's latest SIM swap is missing or null" (no minutes said)
+  else if (!window && types.size && /\b(latest|last|most recent)\b/.test(x) && /\bmissing_or_null\b|\bmissing or null\b/.test(x)) agg = 'since';
   else if (window !== undefined) agg = 'count';
 
   // Key: drop the event-kind and distinct-target words first.
@@ -311,7 +313,7 @@ function linkField(x: string): string | null {
   if (has(/\bage band\b|\bage group\b|\baged\b|\byears old\b|\bage is\b/)) return 'event.customer.age_band';
   if (has(/\baccount (was )?opened\b|\baccount age\b|\baccount is \S+ days old\b|\bdays since .*opened\b|\bage of the account\b|\baccount has existed\b|\bopened\b/)) return 'event.customer.account_age_days';
   if (has(/\blast active\b|\binactive\b|\bdormant\b|\bdays since .*(last|active)|\bsince (they were|the customer was) last\b|\blast (used|activity|seen)\b/)) return 'event.customer.last_active_days';
-  if (has(/\b(beneficiary|saved payee)'?s? (account|bank|name)\b/)) return x.includes('bank') ? 'event.beneficiary.bank' : x.includes('name') ? 'event.beneficiary.name' : 'event.beneficiary.account_id';
+  if (has(/\b(beneficiary|saved payee)'?s? (account|bank|name)\b|\b(account|bank|name) saved as a payee\b/)) return x.includes('bank') ? 'event.beneficiary.bank' : x.includes('name') ? 'event.beneficiary.name' : 'event.beneficiary.account_id';
   if (has(/\bpayee'?s? bank\b|\bbank of the payee\b|\brecipient'?s? bank\b|\bcounterparty'?s? bank\b|\bpayee is at\b|\bpayee banks with\b/)) return 'event.counterparty.bank';
   if (has(/\bpayee'?s? name\b|\bname of the payee\b|\brecipient'?s? name\b|\bpayee is named\b|\bpayee'?s? called\b/)) return 'event.counterparty.name';
   if (has(/\bpayee'?s? account\b|\brecipient'?s? account\b|\bcounterparty account\b|\baccount (of the payee|being paid)\b|\bsent to (the )?account\b/)) return 'event.counterparty.account_id';
@@ -321,15 +323,15 @@ function linkField(x: string): string | null {
   if (has(/\bmerchant\b.*\b(category|type|kind|sells|selling|business)\b|\b(category|kind|type)\b.*\bmerchant\b/)) return 'event.merchant.category';
   if (has(/\bmerchant\b/)) return 'event.merchant.id';
   if (has(/\bbill(er)?'?s? category\b|\bkind of bill\b|\btype of bill\b|\bbiller\b|\bbill category\b/)) return 'event.biller_category';
-  if (has(/\bentry mode\b|\bonline\b|\bpoint of sale\b|\bin person\b|\bcard[- ]present\b/)) return 'event.entry_mode';
+  if (has(/\bentry mode\b|\bhow the card was used\b|\bonline\b|\bpoint of sale\b|\bin person\b|\bcard[- ]present\b/)) return 'event.entry_mode';
   if (has(/\bsalary\b|\bpayroll\b|\bemployer\b/) && has(/\bfrom\b|\bpaid by\b|\bsource\b/)) return 'event.source';
   if (has(/\bsource country\b|\bcame from\b|\bsent from abroad\b|\bfrom (the )?country\b|\bremittance.*from\b/)) return 'event.source_country';
   if (has(/\bsalary (was )?paid by\b|\bsource of the salary\b|\bemployer\b|\bsalary source\b|\bwho paid the salary\b/)) return 'event.source';
+  if (has(/\bref(erence)? seq|\bref_seq\b|\bseq\b/)) return 'event.ref_seq';
   if (has(/\bverdict\b/)) return 'event.verdict';
-  if (has(/\bref(erence)? seq|\bref_seq\b/)) return 'event.ref_seq';
   if (has(/\bold device\b|\bprevious device\b|\bdevice before\b/)) return 'event.old_device_id';
   if (has(/\bnew device\b|\bdevice after\b/)) return 'event.new_device_id';
-  if (has(/\b(reset )?method\b|\bpassword was reset (by|via|through)\b/)) return 'event.method';
+  if (has(/\b(reset )?method\b|\bpassword was reset (by|via|through)\b|\bhow (the|their) password was reset\b/)) return 'event.method';
   if (has(/\blog ?in (worked|succeeded|was successful|failed)|\bsuccess\b/)) return 'event.success';
   if (has(/\bagent\b/)) return 'event.agent_id';
   if (has(/\bcard (used|id|number)\b|\bthe card is\b|\bcard\b/)) return 'event.card_id';
@@ -555,9 +557,12 @@ function items(s: string, t: Toks): { parts: string[]; conn: 'and' | 'or' | null
       }
     } else if (/^either\b/.test(head)) {
       let gotOr = false;
+      let openBoth = false; // "either both A and B, or both C and D": a both-group after "or" keeps its "and" piece
       while (i < raw.length) {
         const p = raw[i];
-        if (gotOr && p.sep === 'and' && looksLike(p.text, t)) break;
+        if (gotOr && p.sep === 'and' && looksLike(p.text, t) && !openBoth) break;
+        if (p.sep === 'and' && openBoth && looksLike(p.text, t)) openBoth = false;
+        else if (p.sep === 'or') openBoth = /^both\b/.test(p.text.trim());
         if (gotOr && p.sep === ',' && looksLike(p.text, t) && !raw.slice(i + 1).some((q) => q.sep === 'or')) break;
         if (p.sep === 'or') gotOr = true;
         cur = join(cur, p.sep, p.text);
@@ -585,8 +590,8 @@ function items(s: string, t: Toks): { parts: string[]; conn: 'and' | 'or' | null
 function parseCond(s: string, t: Toks, unknown: string[], depth = 0): Cond {
   s = tidy(s);
   if (depth > 12) throw new Error('too deep');
-  if (/\ball of an empty list of conditions\b/.test(s)) return { all: [] };
-  if (/\b(any one|any|one) of an empty list of conditions\b/.test(s)) return { any: [] };
+  if (/^all of an empty list of conditions\b/.test(s)) return { all: [] };
+  if (/^(any one|any|one) of an empty list of conditions\b/.test(s)) return { any: [] };
 
   if (NOT_RE.test(s)) {
     const rest = s.replace(NOT_RE, '');
