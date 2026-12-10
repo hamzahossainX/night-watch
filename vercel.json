@@ -2,9 +2,21 @@
   "framework": null,
   "buildCommand": "",
   "installCommand": "npm install",
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "rewrites": [
-    { "source": "/health", "destination": "/api/health" },
-    { "source": "/decide", "destination": "/api/decide" }
+    {
+      "source": "/health",
+      "destination": "/api/health"
+    },
+    {
+      "source": "/decide",
+      "destination": "/api/decide"
+    },
+    {
+      "source": "/diag",
+      "destination": "/api/diag"
+    }
   ]
 }
