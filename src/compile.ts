@@ -38,6 +38,7 @@ async function compileText(text: string): Promise<{ when: Cond; then: CompiledRu
     if (p.unknown.length && llmConfigured()) {
       const l = await llmCompile(text).catch(() => null);
       if (l) res = l;
+      else return res; // don't memoise a miss: the next request may reach the LLM
     }
   } catch (e) {
     const l = llmConfigured() ? await llmCompile(text).catch(() => null) : null;

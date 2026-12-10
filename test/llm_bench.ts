@@ -157,7 +157,7 @@ async function call(text: string): Promise<{ ms: number; status: number; raw?: s
         await sleep(wait);
         continue;
       }
-      if (!r.ok) return { ms, status: r.status, err: body.slice(0, 200) };
+      if (!r.ok) return { ms, status: r.status, err: body.slice(0, 1500) };
       const j = JSON.parse(body);
       return { ms, status: r.status, raw: j?.choices?.[0]?.message?.content ?? '' };
     } catch (e: Any) {

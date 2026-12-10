@@ -137,6 +137,7 @@ const ENUM_WORDS: [RegExp, string][] = [
   [/^students?$/, 'STUDENT'], [/^salaried$/, 'SALARIED'], [/^business$/, 'BUSINESS'],
   [/^elderly$/, 'ELDERLY'], [/^expat[ _-]?family$/, 'EXPAT_FAMILY'], [/^general$/, 'GENERAL'],
 ];
+const SEGMENTS = new Set(['STUDENT', 'SALARIED', 'BUSINESS', 'ELDERLY', 'EXPAT_FAMILY', 'GENERAL']);
 const TYPE_WORDS: [RegExp, string][] = [
   [/\bmfs cash-? ?outs?\b|\bcash-? ?outs?\b/, 'MFS_CASHOUT'],
   [/\bcard payments?\b|\bcard transactions?\b/, 'CARD_TXN'],
@@ -316,8 +317,8 @@ function linkField(x: string): string | null {
   if (has(/\bpayee'?s? account\b|\brecipient'?s? account\b|\bcounterparty account\b|\baccount (of the payee|being paid)\b|\bsent to (the )?account\b/)) return 'event.counterparty.account_id';
   if (has(/\bfirst seen\b|\bdate .* first paid\b/)) return 'event.counterparty.first_seen';
   if (has(/\bbeneficiary'?s? (account|bank|name)\b/)) return x.includes('bank') ? 'event.beneficiary.bank' : x.includes('name') ? 'event.beneficiary.name' : 'event.beneficiary.account_id';
-  if (has(/\bmerchant'?s? (category|type)\b|\bkind of merchant\b|\bwhat the merchant sells\b|\bmerchant sells\b|\bmerchant category\b/)) return 'event.merchant.category';
-  if (has(/\bmerchant'?s? country\b|\bmerchant is (based|located) in\b|\bcountry of the merchant\b|\bmerchant country\b/)) return 'event.merchant.country';
+  if (has(/\bmerchant\b.*\bcountry\b|\bcountry\b.*\bmerchant\b|\bmerchant is (based|located) in\b/)) return 'event.merchant.country';
+  if (has(/\bmerchant\b.*\b(category|type|kind|sells|selling|business)\b|\b(category|kind|type)\b.*\bmerchant\b/)) return 'event.merchant.category';
   if (has(/\bmerchant\b/)) return 'event.merchant.id';
   if (has(/\bbill(er)?'?s? category\b|\bkind of bill\b|\btype of bill\b|\bbiller\b|\bbill category\b/)) return 'event.biller_category';
   if (has(/\bentry mode\b|\bonline\b|\bpoint of sale\b|\bin person\b|\bcard[- ]present\b/)) return 'event.entry_mode';
@@ -402,6 +403,11 @@ function opAndValue(x: string, t: Toks): { op: string; value: any; rest: string 
     const typed = new RegExp(`\\b(number|string)\\s+${pick.v}\\b`).exec(x);
     return { op: pick.op, value: typed && typed[1] === 'string' ? String(pick.v) : pick.v, rest: x.slice(0, pick.idx) + ' ' + x.slice(pick.idx + pick.len) };
   }
+  // "was done by the method "X"", "was reset through "X""
+  if ((m = /\b(?:is|was)\s+(?:done\s+|made\s+|reset\s+|performed\s+)?(?:by|via|through|using|with)(?:\s+the)?(?:\s+method)?\s+(⟦Q\d+⟧)\s*$/.exec(x))) {
+    const s = scalar(m[1], t, 'string');
+    if (s.ok) return { op: 'eq', value: s.v, rest: x.slice(0, m.index) };
+  }
   // equality
   if ((m = /\b(?:is|was|are|equals|is equal to|equal to|is exactly|exactly|is set to|=)\s+((?:the )?(?:number|string|integer|text) ⟦Q\d+⟧|(?:the )?(?:number|string|integer) -?\d+|⟦Q\d+⟧|\d+\s*-\s*\d+|\d+\s*\+|-?\d+(?:\s*(?:taka|minutes?|days?|percent|%))?|true|false|null|[a-z_+-]+(?: [a-z_+-]+)?)\s*$/.exec(x))) {
     const s = scalar(m[1], t, 'string');
@@ -463,7 +469,7 @@ function parseLeaf(raw: string, t: Toks): Leaf | null {
     // Booleans compared with numbers / strings keep the named type.
     const benef = /\bbeneficiar|\b(added|saved) (this|the|that) payee\b/.test(x) && /\bminutes?\b/.test(x);
     const feat = benef ? null : linkFeature(x);
-    let fact: string | null = feat ? feat.fact : null;
+    let fact: string | null = benef ? 'counterparty.mins_since_beneficiary_add' : feat ? feat.fact : null;
     const windowSaid = /\b\d+ minutes? (before|preceding|prior to)\b/.test(x);
     if (!fact || (fact.startsWith('unknown:') && !windowSaid)) {
       const f2 = linkField(subj) ?? linkField(x);
@@ -477,6 +483,7 @@ function parseLeaf(raw: string, t: Toks): Leaf | null {
     if (fact === 'event.customer.age_band' && typeof ov.value === 'number' && ov.op === 'gte' && ov.value === 60) {
       return { cond: { fact, op: 'eq', value: '60+' }, known: true };
     }
+    if ((!fact || fact.startsWith('unknown:')) && typeof ov.value === 'string' && SEGMENTS.has(ov.value) && /\b(customer|client|account holder|user)\b/.test(subj)) fact = 'event.customer.segment';
     if (!fact) return { cond: { fact: `unknown:${x}`, op: ov.op, value: ov.value }, known: false };
     const known = !fact.startsWith('unknown:');
     return { cond: { fact, op: ov.op, value: ov.value }, known };
@@ -516,6 +523,7 @@ const looksLike = (s: string, t: Toks) =>
 
 /** Group raw pieces into top-level items, respecting both/either/not/colon groups. */
 function items(s: string, t: Toks): { parts: string[]; conn: 'and' | 'or' | null } {
+  s = s.replace(/,\s*((?:this|the current) (?:one|transfer|event|payment|cash-?out|transaction)(?: is)? (?:included|counted|too|as well)|including this (?:one|transfer|event|payment|cash-?out|transaction)|(?:not )?counting this (?:one|transfer|event|payment|cash-?out|transaction)(?: too)?|this one not (?:included|counted))\s*,/g, ' ($1)');
   const raw = rawSplit(s);
   const parts: string[] = [];
   const seps: string[] = [];
