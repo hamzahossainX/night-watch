@@ -127,6 +127,10 @@ async function callProvider(p: Provider, text: string, ms: number): Promise<any>
         ],
       }),
     });
+    if (r.status === 429) {
+      const ra = Number(r.headers.get('retry-after'));
+      return { retryMs: Number.isFinite(ra) && ra > 0 ? ra * 1000 : 1000 };
+    }
     if (!r.ok) return null;
     const j: any = await r.json();
     const txt: string = j?.choices?.[0]?.message?.content ?? '';
@@ -143,11 +147,16 @@ export async function llmCompile(text: string): Promise<any> {
   const cached = await store.get(key).catch(() => null);
   if (cached) return cached;
   const ps = providers();
-  const deadline = Date.now() + 5000;
-  const start = rr++ % ps.length;
-  for (let i = 0; i < ps.length && Date.now() < deadline - 500; i++) {
+  const deadline = Date.now() + 6000;
+  const start = rr++;
+  // Providers in order (Groq keys first), rotating the start key; on rate limits wait and go round again.
+  for (let i = 0; Date.now() < deadline - 600 && i < ps.length * 3; i++) {
     const p = ps[(start + i) % ps.length];
     const o = await callProvider(p, text, Math.min(3500, deadline - Date.now())).catch(() => null);
+    if (o?.retryMs) {
+      if ((i + 1) % ps.length === 0) await new Promise((r) => setTimeout(r, Math.min(o.retryMs, 1500, Math.max(0, deadline - Date.now() - 1500))));
+      continue;
+    }
     if (!o || !validCond(o.when) || !DECISIONS.has(o.then?.decision) || !REASONS.has(o.then?.reason)) continue;
     const res = {
       when: scrubUnknown(o.when),
