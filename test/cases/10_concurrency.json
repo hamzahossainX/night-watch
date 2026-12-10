@@ -1,5 +1,6 @@
 {
  "night": "T-10-concurrency",
+ "description": "Concurrency. Ten events (seq 2 to 11) are fired at the same time in shuffled order and must be decided exactly as if they had come in seq order: the running balance, a velocity rule that declines and freezes after 5 payments in 10 minutes, then ACCOUNT_FROZEN for the following payment. A late duplicate of seq 5 must replay its first answer.",
  "path": "main",
  "waves": [
   {

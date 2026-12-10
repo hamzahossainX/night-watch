@@ -1,8 +1,8 @@
 // Runs test/parser_cases.json through parseRuleText and deep-compares the result.
 // Exact op and value types; order of all/any children matters.
 // Expected fact "unknown:" accepts any fact starting with "unknown:"; is_missing ignores value.
-import { readFileSync } from 'fs';
-import { join } from 'path';
+import { readFileSync, writeFileSync, mkdirSync } from 'fs';
+import { join, dirname, resolve } from 'path';
 import { parseRuleText } from '../src/parser';
 
 type Any = any;
@@ -39,6 +39,9 @@ function sameCond(e: Any, g: Any, path: string, diffs: string[]): void {
 
 let pass = 0;
 const fails: number[] = [];
+// REPORT_JSON=<path>: also write a per-case JSON report (used by scripts/gen-test-doc.ts).
+const REPORT_JSON = process.env.REPORT_JSON;
+const report: Any[] = [];
 cases.forEach((c, i) => {
   const diffs: string[] = [];
   let got: Any;
@@ -51,6 +54,7 @@ cases.forEach((c, i) => {
   } catch (err: Any) {
     diffs.push(`THREW: ${err?.message ?? err}`);
   }
+  report.push({ index: i, text: c.text, expected: c.expect, got: got ? { when: got.when, then: got.then, stop: got.stop } : null, pass: diffs.length === 0, diffs });
   if (diffs.length === 0) { pass++; return; }
   fails.push(i);
   console.log(`\n#${i} FAIL: ${c.text}`);
@@ -59,4 +63,8 @@ cases.forEach((c, i) => {
   if (got) console.log(`   got:      ${JSON.stringify({ when: got.when, then: got.then, stop: got.stop })}`);
 });
 console.log(`\n${pass}/${cases.length} passed${fails.length ? `; failing: ${fails.join(', ')}` : ''}`);
+if (REPORT_JSON) {
+  mkdirSync(dirname(resolve(REPORT_JSON)), { recursive: true });
+  writeFileSync(REPORT_JSON, JSON.stringify({ generated_at: new Date().toISOString(), passed: pass, total: cases.length, cases: report }, null, 1));
+}
 process.exitCode = fails.length ? 1 : 0;

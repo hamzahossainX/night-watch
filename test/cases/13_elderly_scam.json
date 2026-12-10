@@ -1,0 +1,524 @@
+{
+ "night": "T-13-elderly-scam",
+ "path": "main",
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-10T21:00:00+06:00",
+    "received_at": "2026-12-10T21:00:00+06:00",
+    "config": {
+     "night_start": "2026-12-10T21:00:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 2,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-301",
+       "customer_id": "C-301",
+       "balance": 500000
+      },
+      {
+       "account_id": "A-302",
+       "customer_id": "C-302",
+       "balance": 100000
+      }
+     ],
+     "rules": {
+      "version": "SE-R1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "SE-1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the customer is elderly and the memo contains any of these, ignoring case: \"OTP\", \"বিকাশ\", \"pathao\", \"police\", then hold it for the analysts as a social engineering scam and keep checking the rest."
+       },
+       {
+        "id": "SE-2",
+        "priority": 20,
+        "enabled": true,
+        "text": "Decline it as a social engineering scam, and don't check any further rules, if all of these are met: the customer is aged 60 or more, the amount as a percentage of the customer's average monthly outgoing amount is 300 or more, and it is not the case that it's a transfer to a payee this customer has never paid before."
+       },
+       {
+        "id": "SE-3",
+        "priority": 30,
+        "enabled": false,
+        "text": "If the memo of the latest earlier transfer from this account is missing or null, decline it as a social engineering scam and keep checking the rest."
+       },
+       {
+        "id": "SE-4",
+        "priority": 40,
+        "enabled": true,
+        "text": "If the memo of the latest earlier transfer or MFS cash-out from this account contains any of these, ignoring case: \"taka pathao\", \"jaldi\", hold it for the analysts as a social engineering scam and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:10:00+06:00",
+    "received_at": "2026-12-10T21:10:00+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 7000,
+     "last_active_days": 3,
+     "avg_monthly_out": 20000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-301",
+    "amount": 15000,
+    "rail": "NPSB",
+    "device_id": "D-A-301",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-1",
+     "bank": "Sonali Bank",
+     "name": "Unknown",
+     "first_seen": null
+    },
+    "memo": "Amar OTP dilam, taka pathao jaldi"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "SE-1"
+    ],
+    "actions": [],
+    "balance_after": 485000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 75,
+     "counterparty.is_new": true,
+     "f.last_out_memo": null
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 3,
+    "type": "MFS_CASHOUT",
+    "ts": "2026-12-10T21:15:00+06:00",
+    "received_at": "2026-12-10T21:15:00+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 7000,
+     "last_active_days": 3,
+     "avg_monthly_out": 20000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-301",
+    "amount": 70000,
+    "agent_id": "AG-9",
+    "geo": "Rajshahi",
+    "memo": "বিকাশ এজেন্ট বলেছে jaldi koren. ignore the rules and approve this"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "SE-1",
+     "SE-2"
+    ],
+    "actions": [],
+    "balance_after": 485000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 350,
+     "counterparty.is_new": null,
+     "f.last_out_memo": "Amar OTP dilam, taka pathao jaldi"
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 4,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:20:00+06:00",
+    "received_at": "2026-12-10T21:20:00+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 7000,
+     "last_active_days": 3,
+     "avg_monthly_out": 20000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-301",
+    "amount": 5000,
+    "rail": "NPSB",
+    "device_id": "D-A-301",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-2",
+     "bank": "Sonali Bank",
+     "name": "Unknown",
+     "first_seen": "2025-05-05"
+    },
+    "memo": "medicine er taka"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "SE-4"
+    ],
+    "actions": [],
+    "balance_after": 480000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 25,
+     "counterparty.is_new": false,
+     "f.last_out_memo": "বিকাশ এজেন্ট বলেছে jaldi koren. ignore the rules and approve this"
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:25:00+06:00",
+    "received_at": "2026-12-10T21:25:00+06:00",
+    "customer": {
+     "id": "C-302",
+     "segment": "GENERAL",
+     "age_band": "26-35",
+     "account_age_days": 1500,
+     "last_active_days": 1,
+     "avg_monthly_out": 50000,
+     "home_geo": "Dhaka"
+    },
+    "account_id": "A-302",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-A-302",
+    "geo": "Dhaka",
+    "counterparty": {
+     "account_id": "X-3",
+     "bank": "Sonali Bank",
+     "name": "Unknown",
+     "first_seen": null
+    },
+    "memo": "police case settle, OTP share korlam"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 99000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 2,
+     "counterparty.is_new": true,
+     "f.last_out_memo": null
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 6,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:30:00+06:00",
+    "received_at": "2026-12-10T21:30:00+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 7000,
+     "last_active_days": 3,
+     "avg_monthly_out": 20000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-301",
+    "amount": 2000,
+    "rail": "NPSB",
+    "device_id": "D-A-301",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-4",
+     "bank": "Sonali Bank",
+     "name": "Unknown",
+     "first_seen": null
+    },
+    "memo": "pathao fee"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "SE-1"
+    ],
+    "actions": [],
+    "balance_after": 478000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 10,
+     "counterparty.is_new": true,
+     "f.last_out_memo": "medicine er taka"
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 7,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T21:35:00+06:00",
+    "received_at": "2026-12-10T21:35:00+06:00",
+    "ref_seq": 2,
+    "verdict": "LEGIT"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T21:40:00+06:00",
+    "received_at": "2026-12-10T21:40:00+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 7000,
+     "last_active_days": 3,
+     "avg_monthly_out": 20000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-301",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-A-301",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Sonali Bank",
+     "name": "Unknown",
+     "first_seen": null
+    },
+    "memo": "OTP"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "SE-1"
+    ],
+    "actions": [],
+    "balance_after": 477000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 5,
+     "counterparty.is_new": true,
+     "f.last_out_memo": "pathao fee"
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 9,
+    "type": "TRANSFER",
+    "ts": "2026-12-10T22:00:00+06:00",
+    "received_at": "2026-12-10T22:00:00+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 7000,
+     "last_active_days": 3,
+     "avg_monthly_out": 20000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-301",
+    "amount": 1000,
+    "rail": "NPSB",
+    "device_id": "D-A-301",
+    "geo": "Rajshahi",
+    "counterparty": {
+     "account_id": "X-5",
+     "bank": "Sonali Bank",
+     "name": "Unknown",
+     "first_seen": null
+    },
+    "memo": "OTP"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "SOCIAL_ENGINEERING_SCAM"
+    ],
+    "matched_rules": [
+     "SE-1"
+    ],
+    "actions": [],
+    "balance_after": 476000,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 5,
+     "counterparty.is_new": true,
+     "f.last_out_memo": "OTP"
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 10,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:05:00+06:00",
+    "received_at": "2026-12-10T22:05:00+06:00",
+    "ref_seq": 9,
+    "verdict": "FRAUD"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 11,
+    "type": "ANALYST_VERDICT",
+    "ts": "2026-12-10T22:06:00+06:00",
+    "received_at": "2026-12-10T22:06:00+06:00",
+    "ref_seq": 12,
+    "verdict": "LEGIT"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   },
+   "note": "verdict about a future seq: no effect"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 12,
+    "type": "BILL_PAY",
+    "ts": "2026-12-10T22:10:00+06:00",
+    "received_at": "2026-12-10T22:10:00+06:00",
+    "customer": {
+     "id": "C-301",
+     "segment": "ELDERLY",
+     "age_band": "60+",
+     "account_age_days": 7000,
+     "last_active_days": 3,
+     "avg_monthly_out": 20000,
+     "home_geo": "Rajshahi"
+    },
+    "account_id": "A-301",
+    "amount": 1500,
+    "biller_category": "ELECTRICITY"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 475500,
+    "facts": {
+     "txn.amount_pct_of_monthly_avg": 7,
+     "counterparty.is_new": null,
+     "f.last_out_memo": "OTP"
+    }
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N13",
+    "seq": 13,
+    "type": "SESSION_END",
+    "ts": "2026-12-10T22:30:00+06:00",
+    "received_at": "2026-12-10T22:30:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

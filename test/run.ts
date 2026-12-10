@@ -5,6 +5,9 @@ import path from 'path';
 import { handleDecide } from '../src/handler';
 
 const BASE = process.env.BASE_URL;
+// REPORT_JSON=<path>: also write a per-delivery JSON report (used by scripts/gen-test-doc.ts).
+const REPORT_JSON = process.env.REPORT_JSON;
+const report: any[] = [];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function send(d: any, sid: string): Promise<{ status: number; body: any }> {
@@ -47,6 +50,8 @@ async function runNight(file: string, sid: string): Promise<[number, number]> {
   const night = JSON.parse(fs.readFileSync(file, 'utf8'));
   const ds: any[] = night.deliveries;
   let pass = 0, total = 0;
+  const rep = { file: path.relative(path.join(__dirname, '..'), path.resolve(file)), night: night.night ?? null, description: night.description ?? null, deliveries: [] as any[] };
+  report.push(rep);
   let i = 0;
   while (i < ds.length) {
     // Group consecutive "ooo" deliveries into one concurrent wave.
@@ -63,6 +68,9 @@ async function runNight(file: string, sid: string): Promise<[number, number]> {
       const label = d.event && typeof d.event === 'object' ? `seq ${d.event.seq} ${d.event.type}` : 'raw';
       if (errs.length) console.log(`  ✗ ${path.basename(file)} #${i + k} ${label}${d.note ? ` (${d.note})` : ''}\n      ${errs.join('\n      ')}`);
       else pass++;
+      const ev = d.event && typeof d.event === 'object' ? d.event : null;
+      rep.deliveries.push({ index: i + k, session_id: ev?.session_id ?? null, seq: ev?.seq ?? null, type: ev?.type ?? null, note: d.note ?? null, wave: d.wave ?? null, raw: !!d.raw,
+        expected: { status: d.status, body: d.body }, got: { status: results[k].status, body: results[k].body }, pass: errs.length === 0, diffs: errs });
     });
     i += group.length;
   }
@@ -81,5 +89,9 @@ async function runNight(file: string, sid: string): Promise<[number, number]> {
     P += p; T += t;
   }
   console.log(`TOTAL ${P}/${T}`);
+  if (REPORT_JSON) {
+    fs.mkdirSync(path.dirname(path.resolve(REPORT_JSON)), { recursive: true });
+    fs.writeFileSync(REPORT_JSON, JSON.stringify({ generated_at: new Date().toISOString(), base_url: BASE ?? null, passed: P, total: T, nights: report }, null, 1));
+  }
   process.exit(P === T ? 0 : 1);
 })();

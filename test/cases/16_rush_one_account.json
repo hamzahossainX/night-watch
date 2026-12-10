@@ -1,0 +1,1076 @@
+{
+ "night": "T-16-rush",
+ "path": "main",
+ "deliveries": [
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 1,
+    "type": "SESSION_START",
+    "ts": "2026-12-11T02:50:00+06:00",
+    "received_at": "2026-12-11T02:50:00+06:00",
+    "config": {
+     "night_start": "2026-12-11T02:50:00+06:00",
+     "night_end": "2026-12-11T05:00:00+06:00",
+     "hold_capacity_per_hour": 3,
+     "gap_timeout_ms": 1500,
+     "accounts": [
+      {
+       "account_id": "A-601",
+       "customer_id": "C-601",
+       "balance": 30000
+      },
+      {
+       "account_id": "A-602",
+       "customer_id": "C-602",
+       "balance": 1000
+      }
+     ],
+     "rules": {
+      "version": "RU-R1",
+      "default": {
+       "decision": "APPROVE",
+       "reason": "NONE"
+      },
+      "rules": [
+       {
+        "id": "RU-2",
+        "priority": 20,
+        "enabled": true,
+        "text": "If the total amount of outgoing payments (transfers, MFS cash-outs, card payments or bill payments) from this account in the 30 minutes before this one, this one included, is more than 40000 Taka, decline it as mule activity, and don't check any further rules."
+       },
+       {
+        "id": "RU-1",
+        "priority": 10,
+        "enabled": true,
+        "text": "If the account already made 5 or more outgoing payments (transfers, MFS cash-outs, card payments or bill payments) in the 10 minutes before this one, hold it for the analysts as an account takeover and keep checking the rest."
+       }
+      ]
+     }
+    }
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T03:00:00+06:00",
+    "received_at": "2026-12-11T03:00:00+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": -5,
+    "rail": "BEFTN",
+    "device_id": "D-601",
+    "geo": "Chattogram",
+    "counterparty": {
+     "account_id": "X-601",
+     "bank": "Prime Bank",
+     "name": "Supplier",
+     "first_seen": "2026-03-01"
+    },
+    "memo": "invoice"
+   },
+   "status": 400,
+   "body": {
+    "error": "INVALID_FIELD"
+   },
+   "note": "negative amount"
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T03:00:00+06:00",
+    "received_at": "2026-12-11T03:00:00+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-999",
+    "amount": 4000,
+    "rail": "BEFTN",
+    "device_id": "D-601",
+    "geo": "Chattogram",
+    "counterparty": {
+     "account_id": "X-601",
+     "bank": "Prime Bank",
+     "name": "Supplier",
+     "first_seen": "2026-03-01"
+    },
+    "memo": "invoice"
+   },
+   "status": 400,
+   "body": {
+    "error": "UNKNOWN_ACCOUNT"
+   }
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 16,
+    "type": "CARD_TXN",
+    "ts": "2026-12-11T03:04:40+06:00",
+    "received_at": "2026-12-11T03:04:40+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-6",
+     "category": "FUEL",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 13,
+     "f.out_sum_30m_inc": 56000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 10,
+    "type": "REMITTANCE_IN",
+    "ts": "2026-12-11T03:02:40+06:00",
+    "received_at": "2026-12-11T03:02:40+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 20000,
+    "source_country": "AE"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 22000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 22,
+    "type": "CARD_TXN",
+    "ts": "2026-12-11T03:06:40+06:00",
+    "received_at": "2026-12-11T03:06:40+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-6",
+     "category": "FUEL",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 19,
+     "f.out_sum_30m_inc": 80000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 3,
+    "type": "CARD_TXN",
+    "ts": "2026-12-11T03:00:20+06:00",
+    "received_at": "2026-12-11T03:00:20+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-6",
+     "category": "FUEL",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 22000,
+    "facts": {
+     "f.out_count_10m": 1,
+     "f.out_sum_30m_inc": 8000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 7,
+    "type": "BILL_PAY",
+    "ts": "2026-12-11T03:01:40+06:00",
+    "received_at": "2026-12-11T03:01:40+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "biller_category": "GAS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "RU-1"
+    ],
+    "actions": [],
+    "balance_after": 6000,
+    "facts": {
+     "f.out_count_10m": 5,
+     "f.out_sum_30m_inc": 24000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 14,
+    "type": "BILL_PAY",
+    "ts": "2026-12-11T03:04:00+06:00",
+    "received_at": "2026-12-11T03:04:00+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "biller_category": "GAS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 11,
+     "f.out_sum_30m_inc": 48000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 4,
+    "type": "BILL_PAY",
+    "ts": "2026-12-11T03:00:40+06:00",
+    "received_at": "2026-12-11T03:00:40+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "biller_category": "GAS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 18000,
+    "facts": {
+     "f.out_count_10m": 2,
+     "f.out_sum_30m_inc": 12000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 18,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T03:05:20+06:00",
+    "received_at": "2026-12-11T03:05:20+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "rail": "BEFTN",
+    "device_id": "D-601",
+    "geo": "Chattogram",
+    "counterparty": {
+     "account_id": "X-616",
+     "bank": "Prime Bank",
+     "name": "Supplier",
+     "first_seen": "2026-03-01"
+    },
+    "memo": "invoice"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 15,
+     "f.out_sum_30m_inc": 64000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 19,
+    "type": "CARD_TXN",
+    "ts": "2026-12-11T03:05:40+06:00",
+    "received_at": "2026-12-11T03:05:40+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-6",
+     "category": "FUEL",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 16,
+     "f.out_sum_30m_inc": 68000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 5,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T03:01:00+06:00",
+    "received_at": "2026-12-11T03:01:00+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "rail": "BEFTN",
+    "device_id": "D-601",
+    "geo": "Chattogram",
+    "counterparty": {
+     "account_id": "X-604",
+     "bank": "Prime Bank",
+     "name": "Supplier",
+     "first_seen": "2026-03-01"
+    },
+    "memo": "invoice"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 3,
+     "f.out_sum_30m_inc": 16000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 6,
+    "type": "CARD_TXN",
+    "ts": "2026-12-11T03:01:20+06:00",
+    "received_at": "2026-12-11T03:01:20+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-6",
+     "category": "FUEL",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 10000,
+    "facts": {
+     "f.out_count_10m": 4,
+     "f.out_sum_30m_inc": 20000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 12,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T03:03:20+06:00",
+    "received_at": "2026-12-11T03:03:20+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "rail": "BEFTN",
+    "device_id": "D-601",
+    "geo": "Chattogram",
+    "counterparty": {
+     "account_id": "X-610",
+     "bank": "Prime Bank",
+     "name": "Supplier",
+     "first_seen": "2026-03-01"
+    },
+    "memo": "invoice"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "HOLD_CAPACITY_EXCEEDED"
+    ],
+    "matched_rules": [
+     "RU-1"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 9,
+     "f.out_sum_30m_inc": 40000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 8,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T03:02:00+06:00",
+    "received_at": "2026-12-11T03:02:00+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "rail": "BEFTN",
+    "device_id": "D-601",
+    "geo": "Chattogram",
+    "counterparty": {
+     "account_id": "X-607",
+     "bank": "Prime Bank",
+     "name": "Supplier",
+     "first_seen": "2026-03-01"
+    },
+    "memo": "invoice"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "RU-1"
+    ],
+    "actions": [],
+    "balance_after": 2000,
+    "facts": {
+     "f.out_count_10m": 6,
+     "f.out_sum_30m_inc": 28000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 2,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T03:00:00+06:00",
+    "received_at": "2026-12-11T03:00:00+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "rail": "BEFTN",
+    "device_id": "D-601",
+    "geo": "Chattogram",
+    "counterparty": {
+     "account_id": "X-601",
+     "bank": "Prime Bank",
+     "name": "Supplier",
+     "first_seen": "2026-03-01"
+    },
+    "memo": "invoice"
+   },
+   "status": 200,
+   "body": {
+    "decision": "APPROVE",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 26000,
+    "facts": {
+     "f.out_count_10m": 0,
+     "f.out_sum_30m_inc": 4000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 20,
+    "type": "BILL_PAY",
+    "ts": "2026-12-11T03:06:00+06:00",
+    "received_at": "2026-12-11T03:06:00+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "biller_category": "GAS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 17,
+     "f.out_sum_30m_inc": 72000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 9,
+    "type": "CARD_TXN",
+    "ts": "2026-12-11T03:02:20+06:00",
+    "received_at": "2026-12-11T03:02:20+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-6",
+     "category": "FUEL",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "INSUFFICIENT_FUNDS"
+    ],
+    "matched_rules": [],
+    "actions": [],
+    "balance_after": 2000
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 15,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T03:04:20+06:00",
+    "received_at": "2026-12-11T03:04:20+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "rail": "BEFTN",
+    "device_id": "D-601",
+    "geo": "Chattogram",
+    "counterparty": {
+     "account_id": "X-613",
+     "bank": "Prime Bank",
+     "name": "Supplier",
+     "first_seen": "2026-03-01"
+    },
+    "memo": "invoice"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 12,
+     "f.out_sum_30m_inc": 52000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 11,
+    "type": "BILL_PAY",
+    "ts": "2026-12-11T03:03:00+06:00",
+    "received_at": "2026-12-11T03:03:00+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "biller_category": "GAS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "HOLD",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER"
+    ],
+    "matched_rules": [
+     "RU-1"
+    ],
+    "actions": [],
+    "balance_after": 18000,
+    "facts": {
+     "f.out_count_10m": 8,
+     "f.out_sum_30m_inc": 36000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 21,
+    "type": "TRANSFER",
+    "ts": "2026-12-11T03:06:20+06:00",
+    "received_at": "2026-12-11T03:06:20+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "rail": "BEFTN",
+    "device_id": "D-601",
+    "geo": "Chattogram",
+    "counterparty": {
+     "account_id": "X-619",
+     "bank": "Prime Bank",
+     "name": "Supplier",
+     "first_seen": "2026-03-01"
+    },
+    "memo": "invoice"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 18,
+     "f.out_sum_30m_inc": 76000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 17,
+    "type": "BILL_PAY",
+    "ts": "2026-12-11T03:05:00+06:00",
+    "received_at": "2026-12-11T03:05:00+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "biller_category": "GAS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 14,
+     "f.out_sum_30m_inc": 60000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "ooo",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 13,
+    "type": "CARD_TXN",
+    "ts": "2026-12-11T03:03:40+06:00",
+    "received_at": "2026-12-11T03:03:40+06:00",
+    "customer": {
+     "id": "C-601",
+     "segment": "BUSINESS",
+     "age_band": "36-45",
+     "account_age_days": 3000,
+     "last_active_days": 1,
+     "avg_monthly_out": 100000,
+     "home_geo": "Chattogram"
+    },
+    "account_id": "A-601",
+    "amount": 4000,
+    "card_id": "CARD-601",
+    "merchant": {
+     "id": "M-6",
+     "category": "FUEL",
+     "country": "BD"
+    },
+    "entry_mode": "POS"
+   },
+   "status": 200,
+   "body": {
+    "decision": "DECLINE",
+    "reason_codes": [
+     "ACCOUNT_TAKEOVER",
+     "MULE_ACTIVITY"
+    ],
+    "matched_rules": [
+     "RU-1",
+     "RU-2"
+    ],
+    "actions": [],
+    "balance_after": 14000,
+    "facts": {
+     "f.out_count_10m": 10,
+     "f.out_sum_30m_inc": 44000
+    }
+   },
+   "block": 0
+  },
+  {
+   "wave": "seq",
+   "event": {
+    "session_id": "S-N16",
+    "seq": 23,
+    "type": "SESSION_END",
+    "ts": "2026-12-11T03:30:00+06:00",
+    "received_at": "2026-12-11T03:30:00+06:00"
+   },
+   "status": 200,
+   "body": {
+    "decision": "ACK",
+    "reason_codes": [
+     "NONE"
+    ],
+    "matched_rules": [],
+    "actions": []
+   }
+  }
+ ]
+}

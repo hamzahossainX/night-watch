@@ -1,5 +1,6 @@
 {
  "night": "T-02-idempotency",
+ "description": "Idempotency. A repeated seq must return the first answer byte-for-byte, even after a RULES_UPDATE that would now decide differently and after an analyst LEGIT verdict on it. The same seq with a different payload is a 409 PAYLOAD_MISMATCH. Duplicate RULES_UPDATE, SESSION_START and SESSION_END are simply acknowledged again, and an INSUFFICIENT_FUNDS decline is replayed unchanged.",
  "path": "main",
  "deliveries": [
   {

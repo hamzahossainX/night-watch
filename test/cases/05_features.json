@@ -1,5 +1,6 @@
 {
  "night": "T-05-features",
+ "description": "Computed features over time windows: distinct MFS agents per account, the largest earlier card payment on the same card, count of small card payments (card testing), minutes since password reset, distinct senders to the same payee (mule fan-in), total outgoing amount in 30 minutes, and the largest earlier transfer. Each rule should fire exactly when its window and threshold say so, and not otherwise.",
  "path": "main",
  "deliveries": [
   {

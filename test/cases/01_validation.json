@@ -1,5 +1,6 @@
 {
  "night": "T-01-validation",
+ "description": "Input validation. Every malformed or invalid delivery must get a 400 with the right error code (MALFORMED_JSON, MISSING_FIELD, INVALID_FIELD, UNKNOWN_TYPE, UNKNOWN_SESSION, UNKNOWN_ACCOUNT) and must not use up the seq number, so seq 2 is retried many times before a valid transfer finally gets through. Also checks an exact replay (same answer) versus the same seq with a different amount (409 PAYLOAD_MISMATCH), and LOGIN-specific checks (missing or non-boolean `success`, bad customer segment).",
  "path": "main",
  "deliveries": [
   {
@@ -61,7 +62,8 @@
    "body": {
     "error": "MALFORMED_JSON"
    },
-   "raw": true
+   "raw": true,
+   "note": "truncated JSON body"
   },
   {
    "wave": "seq",
@@ -70,7 +72,8 @@
    "body": {
     "error": "MALFORMED_JSON"
    },
-   "raw": true
+   "raw": true,
+   "note": "body is a JSON array, not an object"
   },
   {
    "wave": "seq",
@@ -104,7 +107,8 @@
    "status": 400,
    "body": {
     "error": "MISSING_FIELD"
-   }
+   },
+   "note": "amount field missing"
   },
   {
    "wave": "seq",
@@ -139,7 +143,8 @@
    "status": 400,
    "body": {
     "error": "MISSING_FIELD"
-   }
+   },
+   "note": "amount is null"
   },
   {
    "wave": "seq",
@@ -173,7 +178,8 @@
    "status": 400,
    "body": {
     "error": "MISSING_FIELD"
-   }
+   },
+   "note": "counterparty.first_seen missing"
   },
   {
    "wave": "seq",
@@ -208,7 +214,8 @@
    "status": 400,
    "body": {
     "error": "INVALID_FIELD"
-   }
+   },
+   "note": "amount is 0"
   },
   {
    "wave": "seq",
@@ -243,7 +250,8 @@
    "status": 400,
    "body": {
     "error": "INVALID_FIELD"
-   }
+   },
+   "note": "amount is fractional (12.5)"
   },
   {
    "wave": "seq",
@@ -278,7 +286,8 @@
    "status": 400,
    "body": {
     "error": "INVALID_FIELD"
-   }
+   },
+   "note": "amount is a string (\"5000\")"
   },
   {
    "wave": "seq",
@@ -313,7 +322,8 @@
    "status": 400,
    "body": {
     "error": "INVALID_FIELD"
-   }
+   },
+   "note": "unknown rail SWIFT"
   },
   {
    "wave": "seq",
@@ -348,7 +358,8 @@
    "status": 400,
    "body": {
     "error": "INVALID_FIELD"
-   }
+   },
+   "note": "ts not ISO-8601 with offset"
   },
   {
    "wave": "seq",
@@ -383,7 +394,8 @@
    "status": 400,
    "body": {
     "error": "UNKNOWN_TYPE"
-   }
+   },
+   "note": "unknown event type CRYPTO_BUY"
   },
   {
    "wave": "seq",
@@ -418,7 +430,8 @@
    "status": 400,
    "body": {
     "error": "UNKNOWN_SESSION"
-   }
+   },
+   "note": "session never started"
   },
   {
    "wave": "seq",
@@ -453,7 +466,8 @@
    "status": 400,
    "body": {
     "error": "UNKNOWN_ACCOUNT"
-   }
+   },
+   "note": "sender account not in session"
   },
   {
    "wave": "seq",
@@ -488,7 +502,8 @@
    "status": 400,
    "body": {
     "error": "UNKNOWN_ACCOUNT"
-   }
+   },
+   "note": "INTERNAL payee account not in session"
   },
   {
    "wave": "seq",
@@ -532,7 +547,8 @@
     "facts": {
      "txn.amount_pct_of_monthly_avg": 25
     }
-   }
+   },
+   "note": "first valid copy of seq 2"
   },
   {
    "wave": "seq",
@@ -576,7 +592,8 @@
     "facts": {
      "txn.amount_pct_of_monthly_avg": 25
     }
-   }
+   },
+   "note": "exact replay of seq 2"
   },
   {
    "wave": "seq",
@@ -611,7 +628,8 @@
    "status": 409,
    "body": {
     "error": "PAYLOAD_MISMATCH"
-   }
+   },
+   "note": "seq 2 again but amount 6000"
   },
   {
    "wave": "seq",
@@ -643,7 +661,8 @@
     "matched_rules": [],
     "actions": [],
     "balance_after": 17000
-   }
+   },
+   "note": "money in"
   },
   {
    "wave": "seq",
@@ -668,7 +687,8 @@
    "status": 400,
    "body": {
     "error": "MISSING_FIELD"
-   }
+   },
+   "note": "LOGIN without success field"
   },
   {
    "wave": "seq",
@@ -694,7 +714,8 @@
    "status": 400,
    "body": {
     "error": "INVALID_FIELD"
-   }
+   },
+   "note": "success is the string \"yes\""
   },
   {
    "wave": "seq",
@@ -720,7 +741,8 @@
    "status": 400,
    "body": {
     "error": "INVALID_FIELD"
-   }
+   },
+   "note": "customer segment VIP is not a valid segment"
   },
   {
    "wave": "seq",
@@ -751,7 +773,8 @@
     ],
     "matched_rules": [],
     "actions": []
-   }
+   },
+   "note": "valid LOGIN"
   },
   {
    "wave": "seq",

@@ -17,6 +17,15 @@
     {
       "source": "/diag",
       "destination": "/api/diag"
+    },
+    {
+      "source": "/docs",
+      "destination": "/api/docs"
     }
-  ]
+  ],
+  "functions": {
+    "api/docs.ts": {
+      "includeFiles": "{docs/**,node_modules/marked/**}"
+    }
+  }
 }

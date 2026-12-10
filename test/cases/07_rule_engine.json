@@ -1,5 +1,6 @@
 {
  "night": "T-07-rule-engine",
+ "description": "Rule-engine ordering and outcomes. Rules run by priority, then by id with ties broken by plain string order; disabled rules are skipped; the strongest decision wins (DECLINE > HOLD > APPROVE) while reason codes are listed in rule order; 'don't check any further rules' stops evaluation. A RULES_UPDATE then changes the default to DECLINE, re-enables a rule that freezes, and adds an APPROVE rule; a frozen account then gets ACCOUNT_FROZEN.",
  "path": "main",
  "deliveries": [
   {

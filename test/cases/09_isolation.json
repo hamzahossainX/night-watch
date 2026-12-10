@@ -1,5 +1,6 @@
 {
  "night": "T-09-isolation",
+ "description": "Session isolation. Two sessions run interleaved with the same account id A-100 but different rules and separate balances. History, balances and seq numbers in one session must not leak into the other, and ending session A must not affect session B.",
  "path": "main",
  "deliveries": [
   {

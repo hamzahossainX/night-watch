@@ -1,5 +1,6 @@
 {
  "night": "T-08-consequences",
+ "description": "Consequences of analyst verdicts and payee history. A FRAUD verdict on a payment marks its payee as a confirmed fraudster, so later payments to that payee from any account hit K-1, which declines and freezes the sender (then ACCOUNT_FROZEN). Also covers new-payee detection, days since the customer first paid a payee (Dhaka calendar days), and minutes since a BENEFICIARY_ADD for that payee.",
  "path": "main",
  "deliveries": [
   {

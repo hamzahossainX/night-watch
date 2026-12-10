@@ -1,5 +1,6 @@
 {
  "night": "T-04-ledger",
+ "description": "Ledger and hold mechanics. Hold capacity is 2 per hour: once used up, a would-be HOLD becomes APPROVE with HOLD_CAPACITY_EXCEEDED. Analyst verdicts on holds (only the first verdict on a hold counts: FRAUD gives the money back, LEGIT lets it go through), INTERNAL transfers crediting the payee only once approved or released by LEGIT, a low-available-balance rule that declines and freezes, a frozen account still receiving money but declining every outgoing payment with ACCOUNT_FROZEN, and INSUFFICIENT_FUNDS.",
  "path": "main",
  "deliveries": [
   {

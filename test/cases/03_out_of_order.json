@@ -1,5 +1,6 @@
 {
  "night": "T-03-out-of-order",
+ "description": "Out-of-order delivery. Events arrive in shuffled waves (4 before 3; 9, 7, 8) and must be decided in seq order. Seq 5 never arrives, so after the gap timeout the engine gives up on it and carries on with seq 6. The late copy of seq 5 is then rejected with 409 STALE_SEQ. The rules are a velocity hold (2+ payments in 15 min) and a failed-login + amount decline, so a wrong processing order changes the answers.",
  "path": "main",
  "waves": [
   {

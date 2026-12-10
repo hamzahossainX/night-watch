@@ -1,5 +1,6 @@
 {
  "night": "T-06-operators",
+ "description": "Operator and type strictness. Comparisons are type-strict: a boolean never equals the number 1 and a number never equals the string \"7000\"; `gt` is strict. Later rule sets (via RULES_UPDATE) cover not-equal, not-in, negation, case-insensitive memo `contains` (including an accented word), `is_missing` on a null or absent memo, and edge cases with empty lists (in [] is never true, not-in [] is always true, contains \"\" matches any memo, any [] is never true).",
  "path": "main",
  "deliveries": [
   {
